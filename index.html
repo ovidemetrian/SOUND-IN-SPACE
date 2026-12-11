@@ -272,27 +272,42 @@ h1 .l2{display:block;white-space:nowrap}
   var STOPS=[[0,[255,70,95]],[.24,[255,70,95]],[.38,[244,179,34]],[.47,[244,179,34]],[.6,[70,130,255]],[.7,[70,130,255]],[.82,[60,210,120]],[1,[60,210,120]]];
   function specCol(t){for(var i=1;i<STOPS.length;i++)if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],k=(t-a[0])/(b[0]-a[0]);
       return [0,1,2].map(function(j){return Math.round(a[1][j]+(b[1][j]-a[1][j])*k)})}return STOPS[STOPS.length-1][1]}
-  var sm=null,fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,70,95],[244,179,34],[70,130,255],[60,210,120]],GROUPS=[[0],[1],[2],[3]],env=[0,0,0,0];
+  var sm=null,fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,70,95],[244,179,34],[70,130,255],[60,210,120]],GROUPS=[[0],[1],[2],[3]],env=[0,0,0,0],envL=[0,0,0,0],envR=[0,0,0,0],front=[1,1,1,1],held=[0,0,0,0],posx=[.3,.7,.3,.7],peak=.02,pk=[.01,.01,.01,.01];
   function rms(an){if(!an)return 0;if(!buf||buf.length!==an.fftSize)buf=new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);var t=0;for(var i=0;i<buf.length;i++)t+=buf[i]*buf[i];return Math.sqrt(t/buf.length)}
   function wave(ms,hz){
     amp+=((window.SIS_ON?1:0)-amp)*.06;
     if(!hzl)hzl=document.querySelector('.space .hz');if(hzl)hzl.style.opacity=(1-amp*.75).toFixed(3);
-    var bands=window.SIS_BANDS;
+    /* each wave is tied to where its source sits around the head:
+       left/right ear level shapes the wave across the screen, distance sets its size, front/back its brightness */
+    var ears=window.SIS_EARS,els=document.querySelectorAll('#stage .source'),mx=0,lv=[];
+    for(var c=0;c<4;c++){var L=0,R=0;if(ears&&ears[c]){L=rms(ears[c][0]);R=rms(ears[c][1])}lv.push([L,R]);mx=Math.max(mx,L,R)}
+    peak=Math.max(mx,peak*.997,.004);                     /* auto level: the loudest ear sets the scale, slowly */
     for(var c=0;c<4;c++){
-      var lv=0;if(bands)GROUPS[c].forEach(function(i){lv=Math.max(lv,rms(bands[i]))});
-      var tgt=Math.min(1,lv*5);env[c]+=(tgt-env[c])*(tgt>env[c]?.14:.035);
+      pk[c]=Math.max(lv[c][0],lv[c][1],pk[c]*.999,.002);   /* each wave also keeps its own scale, so a quiet band still shows its movement */
+      var tL=Math.min(1,.65*lv[c][0]/pk[c]+.35*lv[c][0]/peak),tR=Math.min(1,.65*lv[c][1]/pk[c]+.35*lv[c][1]/peak);
+      envL[c]+=(tL-envL[c])*(tL>envL[c]?.14:.035);envR[c]+=(tR-envR[c])*(tR>envR[c]?.14:.035);env[c]=Math.max(envL[c],envR[c]);
+      var el=els[c],top=el?parseFloat(el.style.top)/100:.5,fz=Math.max(0,Math.min(1,.5-(top-.5)*1.1)); /* 1 = in front, 0 = behind */
+      front[c]+=(fz-front[c])*.08;
+      var st=document.getElementById('stage').getBoundingClientRect(),left=el?parseFloat(el.style.left)/100:.5,
+          sx=(st.left+st.width*left)/W;sx=.5+(sx-.5)*1.25;posx[c]+=(sx-posx[c])*.1;   /* where the source sits, left to right, on the screen */held[c]+=((el&&el.classList.contains('held')?1:0)-held[c])*.12;
     }
+    window.SIS_ENV={L:envL.slice(),R:envR.slice(),front:front.slice()}; /* for testing */
     if(amp<.004)return;
     var t=ms/1000,Amax=Math.min(52,H*.1);
     gx.save();gx.lineWidth=1.8;gx.lineCap='round';gx.globalCompositeOperation='source-over'; /* solid colour, so it stays true over the bright horizon */
     for(var c=0;c<4;c++){
-      var e=env[c],A=Amax*amp*(.15+.85*e),col=COLS[c],
+      var e=env[c],eL=envL[c],eR=envR[c],fr=front[c],hd=held[c],col=COLS[c],
           k1=(2*Math.PI)/(W*(.55+c*.17)),k2=(2*Math.PI)/(W*(.23+c*.05)),k3=(2*Math.PI)/(W*(.06+c*.02)),
           s1=(.7+c*.25)*(1+e*.35),s2=(1.2-c*.2)*(1+e*.35),ph=c*2.1;
-      gx.strokeStyle='rgba('+col+','+(.95*Math.min(1,amp*1.6)).toFixed(3)+')';gx.shadowColor='rgba('+col+',.9)';gx.shadowBlur=6+4*e;
+      /* in front: bright and sharp; behind the head: softer and dimmer; held: glowing */
+      gx.lineWidth=1.2+.9*fr+1.2*hd;
+      gx.strokeStyle='rgba('+col+','+((.5+.45*fr+.05*hd)*Math.min(1,amp*1.6)).toFixed(3)+')';gx.shadowColor='rgba('+col+',.9)';gx.shadowBlur=4+3*e+4*fr+12*hd;
       gx.beginPath();
       for(var x=0;x<=W;x+=3){
+        var u=x/W,side=.5-.5*Math.cos(Math.PI*u),lev=eL+(eR-eL)*side,   /* left ear on the left of the screen, right ear on the right */
+            g=Math.exp(-Math.pow((u-posx[c])/.26,2)),             /* the swell is centred on the source */
+            A=Amax*amp*(.06+.94*Math.pow(lev,1.2))*(.3+.7*g)*1.35;
         var y=hz+A*(.75*Math.sin(x*k1+t*s1+ph)+.25*Math.sin(x*k2-t*s2+ph*1.7));
         if(x===0)gx.moveTo(x,y);else gx.lineTo(x,y);}
       gx.stroke();}
@@ -403,19 +418,23 @@ function initAudio(){
     p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.maxDistance=18;p.rolloffFactor=1.15;
     gain.connect(p);p.connect(masterGain);
     var an=audioCtx.createAnalyser();an.fftSize=256;gain.connect(an); /* this band's level, for the horizon wave */
+    /* what the listener actually hears from this source: its level at the left ear and at the right ear, after the 3D panner */
+    var sp=audioCtx.createChannelSplitter(2),anL=audioCtx.createAnalyser(),anR=audioCtx.createAnalyser();anL.fftSize=anR.fftSize=256;
+    p.connect(sp);sp.connect(anL,0);sp.connect(anR,1);
     if(song){
       var f=[];
       if(i>0){f.push(filt('highpass',XO[i-1]),filt('highpass',XO[i-1]));}
       if(i<3){f.push(filt('lowpass',XO[i]),filt('lowpass',XO[i]));}
       chain(f);song.connect(f[0]);f[f.length-1].connect(gain);
-      return {osc:song,gain:gain,panner:p,level:.9,an:an};
+      return {osc:song,gain:gain,panner:p,level:.9,an:an,anL:anL,anR:anR};
     }
     var osc=audioCtx.createOscillator();osc.type='sine';osc.frequency.value=def.freq;
     osc.connect(gain);
-    return {osc:osc,gain:gain,panner:p,level:.22,an:an};
+    return {osc:osc,gain:gain,panner:p,level:.22,an:an,anL:anL,anR:anR};
   });
   sourceDefs.forEach(function(_,i){updatePanner(i)});
   window.SIS_BANDS=sources.map(function(x){return x.an});
+  window.SIS_EARS=sources.map(function(x){return [x.anL,x.anR]});
 }
 
 function updatePanner(i){
@@ -472,7 +491,7 @@ playBtn.addEventListener('click',function(){
 });
 
 function resetUI(){
-  window.SIS_ON=false;window.SIS_AN=null;window.SIS_BANDS=null;
+  window.SIS_ON=false;window.SIS_AN=null;window.SIS_BANDS=null;window.SIS_EARS=null;
   isPlaying=false;label(playBtn,'Start');playBtn.classList.remove('on');stage.classList.remove('live');
   disableTracking();
   stage.querySelectorAll('.source').forEach(function(el,i){el.style.left=initialPositions[i].x*100+'%';el.style.top=initialPositions[i].y*100+'%'});
@@ -491,7 +510,7 @@ function kill(ctx,srcs){
   (srcs||[]).forEach(function(s){try{s.osc.stop()}catch(e){}});
   if(ctx&&ctx.state!=='closed'){try{ctx.close()}catch(e){}}
 }
-function hardKill(){window.SIS_ON=false;window.SIS_AN=null;window.SIS_BANDS=null;kill(audioCtx,sources);audioCtx=null;masterGain=null;sources=[];isPlaying=false}
+function hardKill(){window.SIS_ON=false;window.SIS_AN=null;window.SIS_BANDS=null;window.SIS_EARS=null;kill(audioCtx,sources);audioCtx=null;masterGain=null;sources=[];isPlaying=false}
 stopBtn.addEventListener('click',fullStop);
 trackBtn.addEventListener('click',function(){tracking?(disableTracking(),setStatus(isPlaying?'Playing · head tracking off':'Standby · head tracking off',isPlaying)):enableTracking()});
 function paintFader(){masterSlider.style.setProperty('--v',(parseFloat(masterSlider.value)*100)+'%')}
