@@ -244,19 +244,19 @@ h1 .l2{display:block;white-space:nowrap}
     /* the floor as a spectrum: every cross line listens to its own frequency. Near you the bass, toward the horizon the highs.
        A line lights up and thickens when its frequency is in the music: red in the bass, yellow in the mids, blue in the highs. */
     var spec=null,sr=48000,on=amp>.01&&window.SIS_AN;
-    if(on){var an=window.SIS_AN;if(!fbuf||fbuf.length!==an.frequencyBinCount)fbuf=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(fbuf);spec=fbuf;sr=an.context.sampleRate}
+    if(on){var an=window.SIS_AN;if(!fbuf||fbuf.length!==an.frequencyBinCount){fbuf=new Uint8Array(an.frequencyBinCount);sm=new Float32Array(an.frequencyBinCount)}
+      an.getByteFrequencyData(fbuf);for(var q0=0;q0<fbuf.length;q0++){var nv=fbuf[q0];sm[q0]+=(nv-sm[q0])*(nv>sm[q0]?.18:.045)}  /* soft rise, slow fall */
+      spec=sm;sr=an.context.sampleRate}
     for(var n=0;n<400;n++){var Z=1+(n-ph)*sq;if(Z<=.05)continue;var y=hz+f/Z;if(y>H+2)continue;if(y-hz<.7)break;
       var base=Math.min(.5,(y-hz)/deep*1.2);
       if(!spec){line(0,y,W,y,base);continue}
       var tz=Math.min(1,Math.log(Z)/Math.log(deep/.7)),hzF=40*Math.pow(16000/40,tz), /* by depth: the nearest lines are the bass, the horizon the highs */lo=Math.max(1,Math.floor(hzF*.8/(sr/2)*spec.length)),hi=Math.min(spec.length-1,Math.ceil(hzF*1.25/(sr/2)*spec.length)),pk=0;
       for(var q=lo;q<=hi;q++)if(spec[q]>pk)pk=spec[q]; /* each line covers its own slice of the spectrum, not one point */
-      var v=Math.min(1,Math.pow(pk/255,1.25)*1.35)*amp;
-      if(v<.03){line(0,y,W,y,base);continue}
-      var col=hzF<250?[255,77,94]:hzF<900?[255,120+Math.round((hzF-250)/650*59),60]:hzF<3500?[244,179,34]:[59,140,255];
-      if(hzF>=2500&&hzF<3500){var k=(hzF-2500)/1000;col=[Math.round(244+(59-244)*k),Math.round(179+(140-179)*k),Math.round(34+(255-34)*k)]}
-      var a=Math.min(1,base*1.7+v),w=1.3+v*2.6,m=Math.min(1,v*1.6);
+      var v=Math.min(1,Math.pow(pk/255,1.5)*1.25)*amp;
+      if(v<.02){line(0,y,W,y,base);continue}
+      var col=specCol(tz),a=Math.min(1,base*1.7+v*.55),w=1.3+v*.9,m=Math.min(1,v*1.1);
       gx.lineWidth=w;gx.strokeStyle='rgba('+Math.round(170+(col[0]-170)*m)+','+Math.round(235+(col[1]-235)*m)+','+Math.round(255+(col[2]-255)*m)+','+a.toFixed(3)+')';
-      gx.shadowColor='rgba('+col+','+(.8*m).toFixed(2)+')';gx.shadowBlur=8*m;
+      gx.shadowColor='rgba('+col+','+(.45*m).toFixed(2)+')';gx.shadowBlur=5*m;
       gx.beginPath();gx.moveTo(0,y);gx.lineTo(W,y);gx.stroke();
       gx.globalAlpha=.6;gx.beginPath();gx.moveTo(0,2*hz-y);gx.lineTo(W,2*hz-y);gx.stroke();gx.globalAlpha=1;gx.lineWidth=1.3;gx.shadowBlur=0}
     var d=Math.min(deep,110),dn=gx.createLinearGradient(0,hz,0,hz+d),up=gx.createLinearGradient(0,hz,0,hz-d);
@@ -266,30 +266,34 @@ h1 .l2{display:block;white-space:nowrap}
     wave(ms,hz);
   }
   /* the horizon wave, red, yellow and blue, fine and smooth, edge to edge, only while the sound plays.
-     Each colour follows its own part of the music: red the bass (A), yellow the low-mids (B), blue the high-mids and highs (C, D).
+     Four waves, one per source, in its colour: red A (bass), yellow B (low-mids), blue C (high-mids), green D (highs).
      Fast rise on a hit, slow fall after it, like a meter. */
-  var fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,77,94],[244,179,34],[59,140,255]],GROUPS=[[0],[1],[2,3]],env=[0,0,0];
+  /* a smooth colour run along the spectrum, in the order of the sources: red A (bass), yellow B, blue C, green D (highs) */
+  var STOPS=[[0,[255,70,95]],[.24,[255,70,95]],[.38,[244,179,34]],[.47,[244,179,34]],[.6,[70,130,255]],[.7,[70,130,255]],[.82,[60,210,120]],[1,[60,210,120]]];
+  function specCol(t){for(var i=1;i<STOPS.length;i++)if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],k=(t-a[0])/(b[0]-a[0]);
+      return [0,1,2].map(function(j){return Math.round(a[1][j]+(b[1][j]-a[1][j])*k)})}return STOPS[STOPS.length-1][1]}
+  var sm=null,fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,70,95],[244,179,34],[70,130,255],[60,210,120]],GROUPS=[[0],[1],[2],[3]],env=[0,0,0,0];
   function rms(an){if(!an)return 0;if(!buf||buf.length!==an.fftSize)buf=new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);var t=0;for(var i=0;i<buf.length;i++)t+=buf[i]*buf[i];return Math.sqrt(t/buf.length)}
   function wave(ms,hz){
     amp+=((window.SIS_ON?1:0)-amp)*.06;
     if(!hzl)hzl=document.querySelector('.space .hz');if(hzl)hzl.style.opacity=(1-amp*.75).toFixed(3);
     var bands=window.SIS_BANDS;
-    for(var c=0;c<3;c++){
+    for(var c=0;c<4;c++){
       var lv=0;if(bands)GROUPS[c].forEach(function(i){lv=Math.max(lv,rms(bands[i]))});
-      var tgt=Math.min(1,lv*5.5);env[c]+=(tgt-env[c])*(tgt>env[c]?.45:.07);
+      var tgt=Math.min(1,lv*5);env[c]+=(tgt-env[c])*(tgt>env[c]?.14:.035);
     }
     if(amp<.004)return;
     var t=ms/1000,Amax=Math.min(52,H*.1);
-    gx.save();gx.lineWidth=1.6;gx.lineCap='round';gx.globalCompositeOperation='lighter';
-    for(var c=0;c<3;c++){
-      var e=env[c],A=Amax*amp*(.1+.9*e),col=COLS[c],
+    gx.save();gx.lineWidth=1.8;gx.lineCap='round';gx.globalCompositeOperation='source-over'; /* solid colour, so it stays true over the bright horizon */
+    for(var c=0;c<4;c++){
+      var e=env[c],A=Amax*amp*(.15+.85*e),col=COLS[c],
           k1=(2*Math.PI)/(W*(.55+c*.17)),k2=(2*Math.PI)/(W*(.23+c*.05)),k3=(2*Math.PI)/(W*(.06+c*.02)),
-          s1=(.9+c*.35)*(1+e*.8),s2=(1.7-c*.3)*(1+e*.8),ph=c*2.1;
-      gx.strokeStyle='rgba('+col+','+(.95*Math.min(1,amp*1.6)).toFixed(3)+')';gx.shadowColor='rgba('+col+',.9)';gx.shadowBlur=6+10*e;
+          s1=(.7+c*.25)*(1+e*.35),s2=(1.2-c*.2)*(1+e*.35),ph=c*2.1;
+      gx.strokeStyle='rgba('+col+','+(.95*Math.min(1,amp*1.6)).toFixed(3)+')';gx.shadowColor='rgba('+col+',.9)';gx.shadowBlur=6+4*e;
       gx.beginPath();
       for(var x=0;x<=W;x+=3){
-        var y=hz+A*(.66*Math.sin(x*k1+t*s1+ph)+.24*Math.sin(x*k2-t*s2+ph*1.7)+.10*e*Math.sin(x*k3+t*4.2+ph));
+        var y=hz+A*(.75*Math.sin(x*k1+t*s1+ph)+.25*Math.sin(x*k2-t*s2+ph*1.7));
         if(x===0)gx.moveTo(x,y);else gx.lineTo(x,y);}
       gx.stroke();}
     gx.restore();
@@ -382,7 +386,7 @@ function initAudio(){
   audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   masterGain=audioCtx.createGain();masterGain.gain.value=parseFloat(masterSlider.value);
   masterGain.connect(audioCtx.destination);
-  window.SIS_AN=audioCtx.createAnalyser();window.SIS_AN.fftSize=4096;window.SIS_AN.smoothingTimeConstant=.5;masterGain.connect(window.SIS_AN);
+  window.SIS_AN=audioCtx.createAnalyser();window.SIS_AN.fftSize=4096;window.SIS_AN.smoothingTimeConstant=.8;masterGain.connect(window.SIS_AN);
   var L=audioCtx.listener;
   if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0}else L.setPosition(0,0,0);
   setListenerOrientation(0);
