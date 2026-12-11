@@ -25,21 +25,13 @@ html,body{height:100%}
 body{background:#081030;color:#e6edf3;overflow:hidden;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 
-/* common background outside the box: amber left, navy right, lava lamp, rays, sparkles */
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
-  background:linear-gradient(90deg,#c95a08 0%,#e8890f 14%,#a3521e 32%,#5a3a5e 50%,#1d3a8f 68%,#0d1f5c 84%,#03081c 100%)}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.85;mix-blend-mode:screen}
-.blob.a{width:70vmax;height:70vmax;left:-22vmax;top:-10vmax;background:radial-gradient(circle,#ffb02e 0%,#f06a0a 45%,transparent 70%);animation:lavaA 26s ease-in-out infinite alternate}
-.blob.b{width:65vmax;height:65vmax;right:-24vmax;bottom:-14vmax;background:radial-gradient(circle,#2f6bff 0%,#163aa8 45%,transparent 70%);animation:lavaB 31s ease-in-out infinite alternate}
-@keyframes lavaA{to{transform:translate(18vw,22vh) scale(1.15)}}
-@keyframes lavaB{to{transform:translate(-20vw,-18vh) scale(1.2)}}
-.rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
-  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0deg 4deg,transparent 4deg 18deg);
-  -webkit-mask:radial-gradient(circle,#000 0%,transparent 55%);mask:radial-gradient(circle,#000 0%,transparent 55%);
-  animation:spin 120s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.7);opacity:0;animation:twinkle 4s ease-in-out infinite}
-@keyframes twinkle{50%{opacity:.95}}
+/* the space: the Director's Desk neon grid, a floor rolling toward you forever, mirrored above, meeting at a horizon */
+body{background:linear-gradient(180deg,#000 0%,#02040c 58%,#000 100%)}
+.space{position:fixed;inset:0;z-index:0;pointer-events:none}
+.space canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.space .hz{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#8fe9ff;
+  box-shadow:0 0 16px 3px rgba(0,190,255,.6),0 0 60px 12px rgba(0,120,255,.22)}
+.space::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25)}
 
 /* page: title above the box, controls below it */
 .page{position:relative;z-index:1;height:100%;height:100svh;
@@ -54,23 +46,14 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 
 /* THE BOX: black square, 1:1 */
 .box{position:relative;flex:none;
-  width:min(100vw,calc(100svh - 190px));aspect-ratio:1;background:#000;
-  box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  width:min(100vw,calc(100svh - 190px));aspect-ratio:1;background:transparent}
 /* the circle: 6px from the edges, 1px line, infinite space inside */
-#stage{position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,.55);
-  background:radial-gradient(circle at 50% 50%,#0b1020 0%,#05060d 55%,#000 100%);
+#stage{position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(190,240,255,.85);
+  background:transparent;box-shadow:0 0 18px rgba(0,190,255,.25),inset 0 0 18px rgba(0,190,255,.12);
   overflow:hidden;touch-action:none;cursor:pointer}
-.stars{position:absolute;inset:0;pointer-events:none;opacity:.7;
-  background-image:
-   radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 14%,#cfe0ff 50%,transparent 51%),
-   radial-gradient(1px 1px at 33% 71%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 64% 58%,#ffe9c9 50%,transparent 51%),
-   radial-gradient(1px 1px at 86% 77%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 46%,#cfe0ff 50%,transparent 51%),
-   radial-gradient(1px 1px at 52% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 9%,#fff 50%,transparent 51%),
-   radial-gradient(1.5px 1.5px at 70% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 9% 63%,#fff 50%,transparent 51%),
-   radial-gradient(1px 1px at 93% 46%,#ffe9c9 50%,transparent 51%),radial-gradient(1px 1px at 38% 36%,#fff 50%,transparent 51%)}
 .listener{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
   width:20%;aspect-ratio:180/188;background:center/contain no-repeat;
-  filter:drop-shadow(0 0 14px rgba(120,170,255,.25));user-select:none;pointer-events:none}
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(0,190,255,.3));user-select:none;pointer-events:none}
 .source{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;
   display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vw,18px);font-weight:800;color:#fff;
   text-shadow:0 1px 2px rgba(0,0,0,.55);cursor:grab;user-select:none;touch-action:none;transform:translate(-50%,-50%);z-index:5;
@@ -108,28 +91,22 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 
 /* phone sideways: only the square, the circle and the objects. Clean. */
 @media (orientation:landscape) and (max-height:540px){
-  body{background:#000}
-  .bg,h1,.controls,#badge{display:none}
+  h1,.controls,#badge{display:none}
   .page{padding:0;gap:0}
   .box{width:100svh;box-shadow:none}
 }
-@media (prefers-reduced-motion:reduce){.blob,.rays,.spark,h1,#badge,#stage.live .source{animation:none}}
+@media (prefers-reduced-motion:reduce){h1,#badge,#stage.live .source{animation:none}}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <div class="blob a"></div><div class="blob b"></div><div class="rays"></div>
-  <span class="spark" style="left:12%;top:18%"></span><span class="spark" style="left:28%;top:84%;animation-delay:1.3s"></span>
-  <span class="spark" style="left:66%;top:6%;animation-delay:.7s"></span><span class="spark" style="left:88%;top:90%;animation-delay:2.4s"></span>
-</div>
+<div class="space" aria-hidden="true"><canvas id="grid"></canvas><div class="hz"></div></div>
 
 <main class="page" aria-label="SOUND-in-SPACE">
   <h1>SOUND-<span class="in">in</span>-SPACE <small>· 3D Spatial Audio</small></h1>
 
   <div class="box">
     <div id="stage" aria-label="Listening space. Tap empty space to start or stop. Drag the sources, or focus one and use the arrow keys.">
-      <div class="stars"></div>
-      <div class="listener" id="listener" role="img" aria-label="Listener"></div>
+            <div class="listener" id="listener" role="img" aria-label="Listener"></div>
     </div>
   </div>
 
@@ -150,6 +127,31 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 
 <div id="badge" aria-hidden="true">MADE BY OVI</div>
 
+<script>
+/* the Director's Desk grid: square tiles rolling in forever on the floor, mirrored on the ceiling, meeting at the horizon */
+(function(){
+  var cv=document.getElementById('grid'),gx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,DPR=1,W=0,H=0,HZ=0;
+  function fit(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+    /* the horizon runs through the centre of the circle, so the listener sits on it */
+    var st=document.getElementById('stage'),r=st?st.getBoundingClientRect():null;HZ=Math.round(r&&r.height?r.top+r.height/2:H/2);
+    var hzl=document.querySelector('.space .hz');if(hzl)hzl.style.top=HZ+'px';
+    cv.width=W*DPR;cv.height=H*DPR}
+  function draw(ms){
+    gx.setTransform(DPR,0,0,DPR,0,0);gx.clearRect(0,0,W,H);
+    var cx=W/2,hz=HZ,deep=H-hz;if(deep<8)return;
+    var f=deep,sq=91/deep,ph=still?0:(ms/2600)%1;gx.lineWidth=1.2;
+    function line(x1,y1,x2,y2,a){gx.strokeStyle='rgba(0,200,255,'+a.toFixed(3)+')';gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();
+      gx.strokeStyle='rgba(0,200,255,'+(a*.55).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,2*hz-y1);gx.lineTo(x2,2*hz-y2);gx.stroke()}
+    for(var k=-160;k<=160;k++){var X=k*sq;line(cx,hz,cx+f*X/.5,hz+f/.5,.34)}
+    for(var n=0;n<400;n++){var Z=1+(n-ph)*sq;if(Z<=.05)continue;var y=hz+f/Z;if(y>H+2)continue;if(y-hz<.7)break;line(0,y,W,y,Math.min(.5,(y-hz)/deep*1.2))}
+    var d=Math.min(deep,110),dn=gx.createLinearGradient(0,hz,0,hz+d),up=gx.createLinearGradient(0,hz,0,hz-d);
+    [dn,up].forEach(function(gr){gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)')});
+    gx.fillStyle=dn;gx.fillRect(0,hz,W,d);gx.fillStyle=up;gx.fillRect(0,hz-d,W,d);
+  }
+  function tick(now){draw(now);if(!still)requestAnimationFrame(tick)}
+  fit();addEventListener('resize',fit);requestAnimationFrame(tick);
+})();
+</script>
 <script src="listener.js"></script>
 <script>
 (function(){
