@@ -22,23 +22,17 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{
-  background:#081030;color:#e6edf3;overflow:hidden;
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  display:grid;place-items:center;
-  -webkit-tap-highlight-color:transparent;
-}
+body{background:#081030;color:#e6edf3;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 
-/* ===== The common background: amber left, blue right, lava lamp, rays, sparkles ===== */
+/* common background outside the box: amber left, navy right, lava lamp, rays, sparkles */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;
   background:linear-gradient(90deg,#c95a08 0%,#e8890f 14%,#a3521e 32%,#5a3a5e 50%,#1d3a8f 68%,#0d1f5c 84%,#03081c 100%)}
 .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.85;mix-blend-mode:screen}
 .blob.a{width:70vmax;height:70vmax;left:-22vmax;top:-10vmax;background:radial-gradient(circle,#ffb02e 0%,#f06a0a 45%,transparent 70%);animation:lavaA 26s ease-in-out infinite alternate}
 .blob.b{width:65vmax;height:65vmax;right:-24vmax;bottom:-14vmax;background:radial-gradient(circle,#2f6bff 0%,#163aa8 45%,transparent 70%);animation:lavaB 31s ease-in-out infinite alternate}
-.blob.c{width:40vmax;height:40vmax;left:30vw;top:40vh;background:radial-gradient(circle,#ff7a2a 0%,transparent 65%);opacity:.45;animation:lavaC 37s ease-in-out infinite alternate}
 @keyframes lavaA{to{transform:translate(18vw,22vh) scale(1.15)}}
 @keyframes lavaB{to{transform:translate(-20vw,-18vh) scale(1.2)}}
-@keyframes lavaC{0%{transform:translate(-25vw,-20vh) scale(.8)}100%{transform:translate(20vw,10vh) scale(1.3);background:radial-gradient(circle,#3c7bff 0%,transparent 65%)}}
 .rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
   background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0deg 4deg,transparent 4deg 18deg);
   -webkit-mask:radial-gradient(circle,#000 0%,transparent 55%);mask:radial-gradient(circle,#000 0%,transparent 55%);
@@ -46,140 +40,111 @@ body{
 @keyframes spin{to{transform:rotate(360deg)}}
 .spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.7);opacity:0;animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.95}}
-@media (prefers-reduced-motion:reduce){.blob,.rays,.spark{animation:none}.spark{opacity:.5}}
 
-/* ===== Fixed square stage: same picture on phone and computer ===== */
-.app{
-  position:relative;z-index:1;
-  width:min(100vw,100vh);width:min(100vw,100svh);aspect-ratio:1;
-  container-type:size;
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:2cqw 3cqw 2.2cqw;
-  background:linear-gradient(160deg,rgba(13,17,23,.78),rgba(8,12,30,.86));
-  border:1px solid rgba(255,255,255,.12);border-radius:3cqw;
-  box-shadow:0 2cqw 6cqw rgba(0,0,0,.55);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-}
-.top{text-align:center}
-.credit{font-size:1.9cqw;letter-spacing:.12em;color:#8b949e;text-transform:uppercase}
-h1{
-  font-size:3.8cqw;line-height:1;margin:0;white-space:nowrap;
-  text-transform:uppercase;letter-spacing:.06em;font-weight:900;
+/* page: title above the box, controls below it */
+.page{position:relative;z-index:1;height:100%;height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0}
+h1{font-size:clamp(15px,4.4vw,24px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
   background:linear-gradient(90deg,#ff5f56,#ffbd2e,#f8e71c,#27c93f,#29b6f6,#7c6bf6,#e05fd0,#ff5f56);
   background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:rainbowDrift 24s linear infinite;
-}
+  animation:rainbowDrift 24s linear infinite;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.6))}
 h1 .in{text-transform:none}
-h1 small{font-size:.62em;letter-spacing:.12em}
+h1 small{font-size:.6em;letter-spacing:.12em}
 @keyframes rainbowDrift{to{background-position:300% 50%}}
-@media (prefers-reduced-motion:reduce){h1{animation:none}}
-.sub{color:#9aa6b4;font-size:2.5cqw;line-height:1.35}
 
-/* the round room */
-#stage{
-  position:relative;width:77cqw;aspect-ratio:1;flex:none;
-  background:radial-gradient(circle at 50% 50%,#d97a2b 0%,#a85a1c 32%,#6e3a10 62%,#3a1e08 88%,#24130a 100%);
-  border:1px solid #4a2a10;border-radius:50%;overflow:hidden;touch-action:none;
-  box-shadow:inset 0 0 6cqw rgba(0,0,0,.45),0 1cqw 3cqw rgba(0,0,0,.45);
-}
-.front{position:absolute;left:50%;top:1.2cqw;transform:translateX(-50%);width:0;height:0;border-left:1.4cqw solid transparent;border-right:1.4cqw solid transparent;border-bottom:2cqw solid rgba(255,220,170,.75);pointer-events:none;z-index:3}
-.ring{position:absolute;left:50%;top:50%;border:1px dashed rgba(255,200,140,.24);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-.pulse{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;
-  border:2px solid rgba(255,190,110,.5);box-shadow:0 0 12px rgba(255,160,60,.25),inset 0 0 12px rgba(255,160,60,.15);
-  transform:translate(-50%,-50%) scale(.06);opacity:0;pointer-events:none;z-index:2}
-#stage.live .pulse{opacity:1;animation:pulseBounce 3.6s ease-in-out infinite alternate}
-@keyframes pulseBounce{to{transform:translate(-50%,-50%) scale(.97)}}
-@media (prefers-reduced-motion:reduce){#stage.live .pulse{animation:none;opacity:0}}
+/* THE BOX: black square, 1:1 */
+.box{position:relative;flex:none;
+  width:min(100vw,calc(100svh - 190px));aspect-ratio:1;background:#000;
+  box-shadow:0 10px 40px rgba(0,0,0,.6)}
+/* the circle: 6px from the edges, 1px line, infinite space inside */
+#stage{position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,.55);
+  background:radial-gradient(circle at 50% 50%,#0b1020 0%,#05060d 55%,#000 100%);
+  overflow:hidden;touch-action:none;cursor:pointer}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:
+   radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 14%,#cfe0ff 50%,transparent 51%),
+   radial-gradient(1px 1px at 33% 71%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 64% 58%,#ffe9c9 50%,transparent 51%),
+   radial-gradient(1px 1px at 86% 77%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 46%,#cfe0ff 50%,transparent 51%),
+   radial-gradient(1px 1px at 52% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 45% 9%,#fff 50%,transparent 51%),
+   radial-gradient(1.5px 1.5px at 70% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 9% 63%,#fff 50%,transparent 51%),
+   radial-gradient(1px 1px at 93% 46%,#ffe9c9 50%,transparent 51%),radial-gradient(1px 1px at 38% 36%,#fff 50%,transparent 51%)}
 .listener{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
-  width:19cqw;aspect-ratio:180/188;background:center/contain no-repeat;
-  filter:drop-shadow(0 .8cqw 1cqw rgba(0,0,0,.6)) drop-shadow(0 0 1.6cqw rgba(255,190,110,.35));
-  user-select:none;pointer-events:none}
-.source{
-  position:absolute;width:9cqw;height:9cqw;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:3.4cqw;font-weight:800;color:#fff;
-  text-shadow:0 1px 2px rgba(0,0,0,.55);
-  cursor:grab;user-select:none;touch-action:none;transform:translate(-50%,-50%);z-index:5;
-  box-shadow:inset 0 6px 8px rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.55);
-  transition:box-shadow .15s ease;
-}
-.source.held{cursor:grabbing;box-shadow:inset 0 6px 8px rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.4),0 0 0 .5cqw rgba(255,255,255,.5),0 0 3cqw rgba(255,230,180,.8)}
-.source:focus-visible{outline:.5cqw solid #fff;outline-offset:.4cqw}
+  width:20%;aspect-ratio:180/188;background:center/contain no-repeat;
+  filter:drop-shadow(0 0 14px rgba(120,170,255,.25));user-select:none;pointer-events:none}
+.source{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:clamp(11px,3vw,18px);font-weight:800;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);cursor:grab;user-select:none;touch-action:none;transform:translate(-50%,-50%);z-index:5;
+  box-shadow:inset 0 6px 8px rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.35),0 0 18px rgba(255,255,255,.12)}
+.source.held{cursor:grabbing;box-shadow:inset 0 6px 8px rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.5),0 0 26px rgba(255,230,180,.8)}
+.source:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#stage.live .source{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{filter:brightness(1.25)}}
 
-/* three keys: cherry red, orange-yellow, dark blue — raised, sink under the finger, active one glows */
-.keys{display:flex;gap:2.4cqw;justify-content:center;width:100%}
-.key{
-  flex:0 0 24cqw;height:7.4cqw;border-radius:2cqw;border:0;cursor:pointer;
-  color:#fff;font:800 2.7cqw/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+/* controls below the box: three keys + volume */
+.controls{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(96vw,560px)}
+.keys{display:flex;gap:10px;justify-content:center;width:100%}
+.key{flex:1;max-width:170px;height:48px;border-radius:12px;border:0;cursor:pointer;
+  color:#fff;font:800 14px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;
   text-shadow:0 1px 2px rgba(0,0,0,.45);
-  box-shadow:0 .9cqw 0 var(--edge),0 1.4cqw 2cqw rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
-  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;
-}
-.key:active{transform:translateY(.8cqw);box-shadow:0 .1cqw 0 var(--edge),0 .4cqw .8cqw rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+  box-shadow:0 5px 0 var(--edge),0 8px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .07s ease,box-shadow .07s ease}
+.key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
 .key.go{background:linear-gradient(180deg,#f4b322,#d97a06);--edge:#8a4a02}
 .key.track{background:linear-gradient(180deg,#1a3c9a,#0d2a78);--edge:#06153d}
 .key.stop{background:linear-gradient(180deg,#9a1028,#74091c);--edge:#3d040e}
 .key.on{animation:glow 1.8s ease-in-out infinite}
-.key.go.on{--glow:rgba(244,179,34,.85)}
-.key.track.on{--glow:rgba(80,140,255,.9)}
-@keyframes glow{50%{box-shadow:0 .9cqw 0 var(--edge),0 0 3.4cqw 1cqw var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}}
-.key:focus-visible{outline:.5cqw solid #fff;outline-offset:.5cqw}
-
-.vol{display:flex;align-items:center;gap:2cqw;width:62cqw;height:3.4cqw}
-.vol label{font-size:2.3cqw;color:#9aa6b4;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.vol input{flex:1;accent-color:#f4b322;height:3.4cqw}
-.vol .val{width:6cqw;text-align:right;font-size:2.3cqw;color:#f4b322;font-variant-numeric:tabular-nums}
+.key.go.on{--glow:rgba(244,179,34,.85)}.key.track.on{--glow:rgba(80,140,255,.9)}
+@keyframes glow{50%{box-shadow:0 5px 0 var(--edge),0 0 22px 6px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}}
+.vol{display:flex;align-items:center;gap:10px;width:80%}
+.vol label{font-size:11px;color:#c9d1d9;letter-spacing:.1em;text-transform:uppercase}
+.vol input{flex:1;accent-color:#f4b322}
+.vol .val{width:34px;text-align:right;font-size:12px;color:#f4b322;font-variant-numeric:tabular-nums}
 .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.status.on{color:#3fb950}
 
-/* MADE BY OVI badge */
-#badge{position:fixed;right:16px;bottom:16px;z-index:30;touch-action:none;cursor:grab;
-  background:#111;color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;
-  letter-spacing:.14em;padding:10px 14px;border-radius:999px;user-select:none;
-  box-shadow:0 0 0 2px #dc2626,0 0 18px 4px rgba(250,204,21,.55);
-  animation:badgeGlow 2.6s ease-in-out infinite}
+#badge{position:fixed;right:14px;bottom:14px;z-index:30;touch-action:none;cursor:grab;
+  background:#111;color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;padding:10px 14px;border-radius:999px;user-select:none;
+  box-shadow:0 0 0 2px #dc2626,0 0 18px 4px rgba(250,204,21,.55);animation:badgeGlow 2.6s ease-in-out infinite}
 @keyframes badgeGlow{50%{box-shadow:0 0 0 2px #1d4ed8,0 0 26px 8px rgba(29,78,216,.45)}}
-@media (prefers-reduced-motion:reduce){#badge{animation:none}}
+
+/* phone sideways: only the square, the circle and the objects. Clean. */
+@media (orientation:landscape) and (max-height:540px){
+  body{background:#000}
+  .bg,h1,.controls,#badge{display:none}
+  .page{padding:0;gap:0}
+  .box{width:100svh;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){.blob,.rays,.spark,h1,#badge,#stage.live .source{animation:none}}
 </style>
 </head>
 <body>
-
 <div class="bg" aria-hidden="true">
-  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
-  <div class="rays"></div>
-  <span class="spark" style="left:12%;top:18%;animation-delay:0s"></span>
-  <span class="spark" style="left:28%;top:78%;animation-delay:1.3s"></span>
-  <span class="spark" style="left:47%;top:9%;animation-delay:2.1s"></span>
-  <span class="spark" style="left:66%;top:63%;animation-delay:.7s"></span>
-  <span class="spark" style="left:84%;top:24%;animation-delay:2.9s"></span>
-  <span class="spark" style="left:91%;top:86%;animation-delay:1.8s"></span>
-  <span class="spark" style="left:6%;top:58%;animation-delay:3.4s"></span>
+  <div class="blob a"></div><div class="blob b"></div><div class="rays"></div>
+  <span class="spark" style="left:12%;top:18%"></span><span class="spark" style="left:28%;top:84%;animation-delay:1.3s"></span>
+  <span class="spark" style="left:66%;top:6%;animation-delay:.7s"></span><span class="spark" style="left:88%;top:90%;animation-delay:2.4s"></span>
 </div>
 
-<main class="app" aria-label="SOUND-in-SPACE">
+<main class="page" aria-label="SOUND-in-SPACE">
   <h1>SOUND-<span class="in">in</span>-SPACE <small>· 3D Spatial Audio</small></h1>
 
-  <div id="stage" aria-label="Listening room. Drag the sources, or focus one and use the arrow keys.">
-    <div class="pulse"></div>
-    <div class="front" aria-hidden="true"></div>
-    <div class="ring" style="width:30%;height:30%"></div>
-    <div class="ring" style="width:60%;height:60%"></div>
-    <div class="ring" style="width:90%;height:90%"></div>
-    <div class="listener" id="listener" role="img" aria-label="Listener"></div>
+  <div class="box">
+    <div id="stage" aria-label="Listening space. Tap empty space to start or stop. Drag the sources, or focus one and use the arrow keys.">
+      <div class="stars"></div>
+      <div class="listener" id="listener" role="img" aria-label="Listener"></div>
+    </div>
   </div>
 
-  <div class="keys">
-    <button type="button" class="key go" id="playBtn">▶ Start</button>
-    <button type="button" class="key track" id="trackBtn">Head track</button>
-    <button type="button" class="key stop" id="stopBtn">■ Stop</button>
+  <div class="controls">
+    <div class="keys">
+      <button type="button" class="key go" id="playBtn">▶ Start</button>
+      <button type="button" class="key track" id="trackBtn">Head track</button>
+      <button type="button" class="key stop" id="stopBtn">■ Stop</button>
+    </div>
+    <div class="vol">
+      <label for="master">Volume</label>
+      <input type="range" id="master" min="0" max="1" step="0.01" value="0.32">
+      <span class="val" id="masterVal">0.32</span>
+    </div>
   </div>
-
-  <div class="vol">
-    <label for="master">Volume</label>
-    <input type="range" id="master" min="0" max="1" step="0.01" value="0.32">
-    <span class="val" id="masterVal">0.32</span>
-  </div>
-
   <p class="status" id="status" aria-live="polite">Standby · head tracking off</p>
 </main>
 
@@ -364,6 +329,9 @@ window.addEventListener('pagehide',hardKill);
 
 createUI();
 
+// tap the empty space (or the head) to start / stop: the only control when the phone is sideways
+stage.addEventListener('click',function(e){if(e.target!==stage)return;if(isPlaying)fullStop();else playBtn.click();});
+
 // ---------- MADE BY OVI badge: drag anywhere ----------
 var b=$('badge'),bx,by,bl,bt,drag=false;
 b.addEventListener('pointerdown',function(e){drag=true;b.setPointerCapture(e.pointerId);var r=b.getBoundingClientRect();bx=e.clientX;by=e.clientY;bl=r.left;bt=r.top;b.style.cursor='grabbing'});
@@ -377,7 +345,6 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 })();
 </script>
 
-<!-- tap the MADE BY OVI badge: the app's own "About / how it was made" page (about.js) -->
 <script type="application/json" id="about">
 {
   "title": "SOUND-in-SPACE",
@@ -397,6 +364,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
         "Tap Start, then drag the four coloured sources around the circle.",
         "Tap Head track and allow motion access, then turn slowly left and right.",
         "Stop puts everything back to standby. Sound also stops when you leave the app.",
+        "Tap the empty space inside the circle to start or stop. Turn the phone sideways for the clean view: just the circle.",
         "Drag the MADE BY OVI badge anywhere; tap it to read this page."
       ]
     },
