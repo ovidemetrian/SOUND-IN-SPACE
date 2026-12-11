@@ -1,6 +1,6 @@
 {
-  "name": "3D Sound · Spatial Audio + Head Tracking",
-  "short_name": "3D Sound",
+  "name": "SOUND-in-SPACE",
+  "short_name": "SOUND-in-SPACE",
   "description": "Drag four sound sources around you. Turn your phone and the sound stays put. Design by Ovi Demetrian.",
   "start_url": "./",
   "scope": "./",
