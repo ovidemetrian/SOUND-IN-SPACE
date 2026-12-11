@@ -89,7 +89,9 @@ h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
 @keyframes pulseBounce{to{transform:translate(-50%,-50%) scale(.97)}}
 @media (prefers-reduced-motion:reduce){#stage.live .pulse{animation:none;opacity:0}}
 .listener{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
-  font-size:7.5cqw;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));user-select:none;pointer-events:none}
+  width:12cqw;height:12cqw;border-radius:50%;background:#24130a center/cover no-repeat;
+  border:.45cqw solid #ffd9a8;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.6),0 0 2.4cqw rgba(255,190,110,.55);
+  user-select:none;pointer-events:none}
 .source{
   position:absolute;width:7cqw;height:7cqw;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
@@ -164,7 +166,7 @@ h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
     <div class="ring" style="width:30%;height:30%"></div>
     <div class="ring" style="width:60%;height:60%"></div>
     <div class="ring" style="width:90%;height:90%"></div>
-    <div class="listener" id="listener">🧒</div>
+    <div class="listener" id="listener" role="img" aria-label="Listener"></div>
   </div>
 
   <div class="keys">
@@ -184,12 +186,15 @@ h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
 
 <div id="badge" aria-hidden="true">MADE BY OVI</div>
 
+<script src="listener.js"></script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var stage=$('stage'),playBtn=$('playBtn'),stopBtn=$('stopBtn'),trackBtn=$('trackBtn'),
     masterSlider=$('master'),masterVal=$('masterVal'),statusEl=$('status'),listenerEl=$('listener');
+
+if(window.LISTENER_IMG)listenerEl.style.backgroundImage='url('+window.LISTENER_IMG+')';
 
 var audioCtx=null,masterGain=null,sources=[],isPlaying=false,tracking=false,baseYaw=null,smoothedYaw=0;
 
@@ -377,7 +382,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script type="application/json" id="about">
 {
   "title": "3D Sound",
-  "tagline": "Spatial audio with head tracking. Four sound sources in a round room, one listener in the middle.",
+  "tagline": "Spatial audio with head tracking. Four sound sources in a round room, one listener in the middle, wearing headphones.",
   "sections": [
     {
       "h": "What it is",
