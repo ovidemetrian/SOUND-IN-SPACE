@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Sound · Spatial Audio + Head Tracking</title>
+<meta name="description" content="3D Sound: drag four sound sources around you, turn your phone and the sound stays put. Spatial audio with head tracking. Design by Ovi Demetrian.">
+<meta name="author" content="Ovi Demetrian">
+<meta name="theme-color" content="#0a1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3D Sound">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="canonical" href="https://ovidemetrian.github.io/SOUND-IN-SPACE/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D Sound · Spatial Audio + Head Tracking">
+<meta property="og:description" content="Drag four sound sources around you. Turn your phone and the sound stays put. Use headphones.">
+<meta property="og:image" content="https://ovidemetrian.github.io/SOUND-IN-SPACE/icons/icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#081030;color:#e6edf3;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:grid;place-items:center;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ===== The common background: amber left, blue right, lava lamp, rays, sparkles ===== */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(90deg,#c95a08 0%,#e8890f 14%,#a3521e 32%,#5a3a5e 50%,#1d3a8f 68%,#0d1f5c 84%,#03081c 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.85;mix-blend-mode:screen}
+.blob.a{width:70vmax;height:70vmax;left:-22vmax;top:-10vmax;background:radial-gradient(circle,#ffb02e 0%,#f06a0a 45%,transparent 70%);animation:lavaA 26s ease-in-out infinite alternate}
+.blob.b{width:65vmax;height:65vmax;right:-24vmax;bottom:-14vmax;background:radial-gradient(circle,#2f6bff 0%,#163aa8 45%,transparent 70%);animation:lavaB 31s ease-in-out infinite alternate}
+.blob.c{width:40vmax;height:40vmax;left:30vw;top:40vh;background:radial-gradient(circle,#ff7a2a 0%,transparent 65%);opacity:.45;animation:lavaC 37s ease-in-out infinite alternate}
+@keyframes lavaA{to{transform:translate(18vw,22vh) scale(1.15)}}
+@keyframes lavaB{to{transform:translate(-20vw,-18vh) scale(1.2)}}
+@keyframes lavaC{0%{transform:translate(-25vw,-20vh) scale(.8)}100%{transform:translate(20vw,10vh) scale(1.3);background:radial-gradient(circle,#3c7bff 0%,transparent 65%)}}
+.rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0deg 4deg,transparent 4deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 0%,transparent 55%);mask:radial-gradient(circle,#000 0%,transparent 55%);
+  animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.7);opacity:0;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.blob,.rays,.spark{animation:none}.spark{opacity:.5}}
+
+/* ===== Fixed square stage: same picture on phone and computer ===== */
+.app{
+  position:relative;z-index:1;
+  width:min(100vw,100vh);width:min(100vw,100svh);aspect-ratio:1;
+  container-type:size;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:3.2cqw 4cqw 3cqw;
+  background:linear-gradient(160deg,rgba(13,17,23,.78),rgba(8,12,30,.86));
+  border:1px solid rgba(255,255,255,.12);border-radius:3cqw;
+  box-shadow:0 2cqw 6cqw rgba(0,0,0,.55);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.top{text-align:center}
+.credit{font-size:1.9cqw;letter-spacing:.12em;color:#8b949e;text-transform:uppercase}
+h1{
+  font-size:6.2cqw;line-height:1.05;margin:.8cqw 0 .6cqw;
+  text-transform:uppercase;letter-spacing:.06em;font-weight:900;
+  background:linear-gradient(90deg,#ff5f56,#ffbd2e,#f8e71c,#27c93f,#29b6f6,#7c6bf6,#e05fd0,#ff5f56);
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:rainbowDrift 24s linear infinite;
+}
+h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
+@keyframes rainbowDrift{to{background-position:300% 50%}}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+.sub{color:#9aa6b4;font-size:2.5cqw;line-height:1.35}
+
+/* the round room */
+#stage{
+  position:relative;width:54cqw;aspect-ratio:1;flex:none;
+  background:radial-gradient(circle at 50% 50%,#d97a2b 0%,#a85a1c 32%,#6e3a10 62%,#3a1e08 88%,#24130a 100%);
+  border:1px solid #4a2a10;border-radius:50%;overflow:hidden;touch-action:none;
+  box-shadow:inset 0 0 6cqw rgba(0,0,0,.45),0 1cqw 3cqw rgba(0,0,0,.45);
+}
+.ring{position:absolute;left:50%;top:50%;border:1px dashed rgba(255,200,140,.24);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.pulse{position:absolute;left:50%;top:50%;width:100%;height:100%;border-radius:50%;
+  border:2px solid rgba(255,190,110,.5);box-shadow:0 0 12px rgba(255,160,60,.25),inset 0 0 12px rgba(255,160,60,.15);
+  transform:translate(-50%,-50%) scale(.06);opacity:0;pointer-events:none;z-index:2}
+#stage.live .pulse{opacity:1;animation:pulseBounce 3.6s ease-in-out infinite alternate}
+@keyframes pulseBounce{to{transform:translate(-50%,-50%) scale(.97)}}
+@media (prefers-reduced-motion:reduce){#stage.live .pulse{animation:none;opacity:0}}
+.listener{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
+  font-size:7.5cqw;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));user-select:none;pointer-events:none}
+.source{
+  position:absolute;width:7cqw;height:7cqw;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.6cqw;font-weight:800;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+  cursor:grab;user-select:none;touch-action:none;transform:translate(-50%,-50%);z-index:5;
+  box-shadow:inset 0 6px 8px rgba(255,255,255,.35),inset 0 -6px 10px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.55);
+  transition:box-shadow .15s ease;
+}
+.source.held{cursor:grabbing;box-shadow:inset 0 6px 8px rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.4),0 0 0 .5cqw rgba(255,255,255,.5),0 0 3cqw rgba(255,230,180,.8)}
+.source:focus-visible{outline:.5cqw solid #fff;outline-offset:.4cqw}
+
+/* three keys: cherry red, orange-yellow, dark blue — raised, sink under the finger, active one glows */
+.keys{display:flex;gap:2.4cqw;justify-content:center;width:100%}
+.key{
+  flex:0 0 27cqw;height:8.4cqw;border-radius:2cqw;border:0;cursor:pointer;
+  color:#fff;font:800 2.7cqw/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  box-shadow:0 .9cqw 0 var(--edge),0 1.4cqw 2cqw rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease;
+}
+.key:active{transform:translateY(.8cqw);box-shadow:0 .1cqw 0 var(--edge),0 .4cqw .8cqw rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.key.go{background:linear-gradient(180deg,#f4b322,#d97a06);--edge:#8a4a02}
+.key.track{background:linear-gradient(180deg,#1a3c9a,#0d2a78);--edge:#06153d}
+.key.stop{background:linear-gradient(180deg,#9a1028,#74091c);--edge:#3d040e}
+.key.on{animation:glow 1.8s ease-in-out infinite}
+.key.go.on{--glow:rgba(244,179,34,.85)}
+.key.track.on{--glow:rgba(80,140,255,.9)}
+@keyframes glow{50%{box-shadow:0 .9cqw 0 var(--edge),0 0 3.4cqw 1cqw var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}}
+.key:focus-visible{outline:.5cqw solid #fff;outline-offset:.5cqw}
+
+.vol{display:flex;align-items:center;gap:2cqw;width:60cqw}
+.vol label{font-size:2.3cqw;color:#9aa6b4;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.vol input{flex:1;accent-color:#f4b322;height:4cqw}
+.vol .val{width:6cqw;text-align:right;font-size:2.3cqw;color:#f4b322;font-variant-numeric:tabular-nums}
+.status{font-size:2.3cqw;color:#9aa6b4;text-align:center;min-height:1.3em}
+.status.on{color:#3fb950}
+
+/* MADE BY OVI badge */
+#badge{position:fixed;right:16px;bottom:16px;z-index:30;touch-action:none;cursor:grab;
+  background:#111;color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;
+  letter-spacing:.14em;padding:10px 14px;border-radius:999px;user-select:none;
+  box-shadow:0 0 0 2px #dc2626,0 0 18px 4px rgba(250,204,21,.55);
+  animation:badgeGlow 2.6s ease-in-out infinite}
+@keyframes badgeGlow{50%{box-shadow:0 0 0 2px #1d4ed8,0 0 26px 8px rgba(29,78,216,.45)}}
+@media (prefers-reduced-motion:reduce){#badge{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="rays"></div>
+  <span class="spark" style="left:12%;top:18%;animation-delay:0s"></span>
+  <span class="spark" style="left:28%;top:78%;animation-delay:1.3s"></span>
+  <span class="spark" style="left:47%;top:9%;animation-delay:2.1s"></span>
+  <span class="spark" style="left:66%;top:63%;animation-delay:.7s"></span>
+  <span class="spark" style="left:84%;top:24%;animation-delay:2.9s"></span>
+  <span class="spark" style="left:91%;top:86%;animation-delay:1.8s"></span>
+  <span class="spark" style="left:6%;top:58%;animation-delay:3.4s"></span>
+</div>
+
+<main class="app" aria-label="3D Sound">
+  <div class="top">
+    <p class="credit">Design by Ovi Demetrian · Media Content Delivery</p>
+    <h1>3D Sound<small>Spatial audio + head tracking</small></h1>
+    <p class="sub">Drag the four sources around you. Turn your phone and the sound stays put. Use headphones.</p>
+  </div>
+
+  <div id="stage" aria-label="Listening room. Drag the sources, or focus one and use the arrow keys.">
+    <div class="pulse"></div>
+    <div class="ring" style="width:30%;height:30%"></div>
+    <div class="ring" style="width:60%;height:60%"></div>
+    <div class="ring" style="width:90%;height:90%"></div>
+    <div class="listener" id="listener">🧒</div>
+  </div>
+
+  <div class="keys">
+    <button type="button" class="key go" id="playBtn">▶ Start</button>
+    <button type="button" class="key track" id="trackBtn">Head track</button>
+    <button type="button" class="key stop" id="stopBtn">■ Stop</button>
+  </div>
+
+  <div class="vol">
+    <label for="master">Volume</label>
+    <input type="range" id="master" min="0" max="1" step="0.01" value="0.32">
+    <span class="val" id="masterVal">0.32</span>
+  </div>
+
+  <p class="status" id="status" aria-live="polite">Standby · head tracking off</p>
+</main>
+
+<div id="badge" aria-hidden="true">MADE BY OVI</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var stage=$('stage'),playBtn=$('playBtn'),stopBtn=$('stopBtn'),trackBtn=$('trackBtn'),
+    masterSlider=$('master'),masterVal=$('masterVal'),statusEl=$('status'),listenerEl=$('listener');
+
+var audioCtx=null,masterGain=null,sources=[],isPlaying=false,tracking=false,baseYaw=null,smoothedYaw=0;
+
+var sourceDefs=[
+  {color:'radial-gradient(circle at 32% 28%, #ff8a87, #e5484d 55%, #a12028)',freq:220,label:'A'},
+  {color:'radial-gradient(circle at 32% 28%, #ffd66e, #f0a800 55%, #a87400)',freq:330,label:'B'},
+  {color:'radial-gradient(circle at 32% 28%, #7ab4ff, #2f6feb 55%, #1a4bb8)',freq:440,label:'C'},
+  {color:'radial-gradient(circle at 32% 28%, #6fdd8b, #2ea043 55%, #1a6b2d)',freq:550,label:'D'}
+];
+var initialPositions=[{x:.22,y:.32},{x:.78,y:.32},{x:.28,y:.72},{x:.72,y:.72}];
+var MAX_R=44; // % of the room, keeps orbs inside the circle
+
+function setStatus(t,on){statusEl.textContent=t;statusEl.className='status'+(on?' on':'')}
+
+function placeOrb(el,left,top){
+  var dx=left-50,dy=top-50,d=Math.hypot(dx,dy);
+  if(d>MAX_R){left=50+dx*MAX_R/d;top=50+dy*MAX_R/d}
+  el.style.left=left+'%';el.style.top=top+'%';
+  updatePanner(+el.dataset.index);
+}
+
+function createUI(){
+  sourceDefs.forEach(function(def,i){
+    var el=document.createElement('div');
+    el.className='source';el.style.background=def.color;el.textContent=def.label;
+    el.dataset.index=i;el.tabIndex=0;el.setAttribute('role','button');
+    el.setAttribute('aria-label','Source '+def.label+'. Arrow keys move it.');
+    el.style.left=initialPositions[i].x*100+'%';el.style.top=initialPositions[i].y*100+'%';
+    stage.appendChild(el);makeDraggable(el);
+  });
+}
+
+function makeDraggable(el){
+  var sx,sy,ol,ot,id=null;
+  el.addEventListener('pointerdown',function(e){
+    e.preventDefault();id=e.pointerId;el.setPointerCapture(id);el.classList.add('held');
+    sx=e.clientX;sy=e.clientY;ol=parseFloat(el.style.left);ot=parseFloat(el.style.top);
+  });
+  el.addEventListener('pointermove',function(e){
+    if(e.pointerId!==id)return;
+    var r=stage.getBoundingClientRect();
+    placeOrb(el,ol+(e.clientX-sx)/r.width*100,ot+(e.clientY-sy)/r.height*100);
+  });
+  function end(e){if(e.pointerId!==id)return;id=null;el.classList.remove('held')}
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',function(e){
+    var step=e.shiftKey?6:2,l=parseFloat(el.style.left),t=parseFloat(el.style.top);
+    if(e.key==='ArrowLeft')l-=step;else if(e.key==='ArrowRight')l+=step;
+    else if(e.key==='ArrowUp')t-=step;else if(e.key==='ArrowDown')t+=step;else return;
+    e.preventDefault();placeOrb(el,l,t);
+  });
+}
+
+// room position (%) -> metres around the listener, ear level
+function getPosition(el){
+  return {x:(parseFloat(el.style.left)/100-.5)*10,y:0,z:(parseFloat(el.style.top)/100-.5)*10};
+}
+
+function setListenerOrientation(yawDeg){
+  listenerEl.style.transform='translate(-50%,-50%) rotate('+yawDeg+'deg)';
+  if(!audioCtx||!audioCtx.listener)return;
+  var rad=yawDeg*Math.PI/180,fx=Math.sin(rad),fz=-Math.cos(rad),L=audioCtx.listener,now=audioCtx.currentTime;
+  if(L.forwardX){
+    L.forwardX.setTargetAtTime(fx,now,.03);L.forwardY.setTargetAtTime(0,now,.03);L.forwardZ.setTargetAtTime(fz,now,.03);
+    L.upX.setTargetAtTime(0,now,.03);L.upY.setTargetAtTime(1,now,.03);L.upZ.setTargetAtTime(0,now,.03);
+  }else L.setOrientation(fx,0,fz,0,1,0);
+}
+
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  masterGain=audioCtx.createGain();masterGain.gain.value=parseFloat(masterSlider.value);
+  masterGain.connect(audioCtx.destination);
+  var L=audioCtx.listener;
+  if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0}else L.setPosition(0,0,0);
+  setListenerOrientation(0);
+  sources=sourceDefs.map(function(def){
+    var osc=audioCtx.createOscillator();osc.type='sine';osc.frequency.value=def.freq;
+    var gain=audioCtx.createGain();gain.gain.value=0;
+    var p=audioCtx.createPanner();
+    p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.maxDistance=18;p.rolloffFactor=1.15;
+    osc.connect(gain);gain.connect(p);p.connect(masterGain);
+    return {osc:osc,gain:gain,panner:p};
+  });
+  sourceDefs.forEach(function(_,i){updatePanner(i)});
+}
+
+function updatePanner(i){
+  if(!sources[i])return;
+  var el=stage.querySelector('.source[data-index="'+i+'"]');if(!el)return;
+  var pos=getPosition(el),p=sources[i].panner;
+  if(p.positionX){var now=audioCtx.currentTime;
+    p.positionX.setTargetAtTime(pos.x,now,.02);p.positionY.setTargetAtTime(pos.y,now,.02);p.positionZ.setTargetAtTime(pos.z,now,.02);
+  }else p.setPosition(pos.x,pos.y,pos.z);
+}
+
+// ---------- head tracking ----------
+function handleOrientation(e){
+  if(!tracking)return;
+  var yaw=null;
+  if(typeof e.webkitCompassHeading==='number')yaw=e.webkitCompassHeading; // iOS: clockwise
+  else if(typeof e.alpha==='number')yaw=360-e.alpha;                     // Android: invert
+  if(yaw===null)return;
+  if(baseYaw===null){baseYaw=yaw;smoothedYaw=0}
+  var rel=yaw-baseYaw;while(rel>180)rel-=360;while(rel<-180)rel+=360;
+  smoothedYaw=smoothedYaw*.82+rel*.18; // low-pass against sensor jitter
+  setListenerOrientation(smoothedYaw);
+}
+function enableTracking(){
+  var ask=(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')
+    ?DeviceOrientationEvent.requestPermission():Promise.resolve('granted');
+  ask.then(function(perm){
+    if(perm!=='granted'){setStatus('Motion permission denied');return}
+    window.addEventListener('deviceorientation',handleOrientation,true);
+    tracking=true;baseYaw=null;smoothedYaw=0;
+    trackBtn.textContent='Tracking on';trackBtn.classList.add('on');
+    setStatus('Head tracking active · turn your device',true);
+  },function(){setStatus('Could not ask for motion permission')});
+}
+function disableTracking(){
+  window.removeEventListener('deviceorientation',handleOrientation,true);
+  tracking=false;baseYaw=null;smoothedYaw=0;setListenerOrientation(0);
+  trackBtn.textContent='Head track';trackBtn.classList.remove('on');
+}
+
+// ---------- keys ----------
+playBtn.addEventListener('click',function(){
+  initAudio();
+  var go=function(){
+    if(isPlaying)return;
+    var now=audioCtx.currentTime;
+    sources.forEach(function(s){s.osc.start();s.gain.gain.setValueAtTime(0,now);s.gain.gain.linearRampToValueAtTime(.22,now+.04)});
+    isPlaying=true;playBtn.textContent='Playing';playBtn.classList.add('on');stage.classList.add('live');
+    setStatus(tracking?'Playing · head tracking active':'Playing · drag the sources',true);
+  };
+  if(audioCtx.state==='suspended')audioCtx.resume().then(go);else go();
+});
+
+function resetUI(){
+  isPlaying=false;playBtn.textContent='▶ Start';playBtn.classList.remove('on');stage.classList.remove('live');
+  disableTracking();
+  stage.querySelectorAll('.source').forEach(function(el,i){el.style.left=initialPositions[i].x*100+'%';el.style.top=initialPositions[i].y*100+'%'});
+  setStatus('Standby · head tracking off');
+}
+function fullStop(){
+  var ctx=audioCtx,srcs=sources;
+  audioCtx=null;masterGain=null;sources=[];
+  if(ctx&&srcs.length){
+    var now=ctx.currentTime; // short fade so the stop doesn't click
+    srcs.forEach(function(s){try{s.gain.gain.cancelScheduledValues(now);s.gain.gain.setValueAtTime(s.gain.gain.value,now);s.gain.gain.linearRampToValueAtTime(0,now+.03)}catch(e){}});
+  }
+  setTimeout(function(){kill(ctx,srcs)},40);resetUI();
+}
+function kill(ctx,srcs){
+  (srcs||[]).forEach(function(s){try{s.osc.stop()}catch(e){}});
+  if(ctx&&ctx.state!=='closed'){try{ctx.close()}catch(e){}}
+}
+function hardKill(){kill(audioCtx,sources);audioCtx=null;masterGain=null;sources=[];isPlaying=false}
+stopBtn.addEventListener('click',fullStop);
+trackBtn.addEventListener('click',function(){tracking?(disableTracking(),setStatus(isPlaying?'Playing · head tracking off':'Standby · head tracking off',isPlaying)):enableTracking()});
+masterSlider.addEventListener('input',function(){
+  var v=parseFloat(masterSlider.value);masterVal.textContent=v.toFixed(2);if(masterGain)masterGain.gain.value=v;
+});
+
+// sound stops when the app leaves the screen or closes
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&(isPlaying||audioCtx))fullStop()});
+window.addEventListener('pagehide',hardKill);
+
+createUI();
+
+// ---------- MADE BY OVI badge: drag anywhere ----------
+var b=$('badge'),bx,by,bl,bt,drag=false;
+b.addEventListener('pointerdown',function(e){drag=true;b.setPointerCapture(e.pointerId);var r=b.getBoundingClientRect();bx=e.clientX;by=e.clientY;bl=r.left;bt=r.top;b.style.cursor='grabbing'});
+b.addEventListener('pointermove',function(e){if(!drag)return;
+  b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,bl+e.clientX-bx))+'px';
+  b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,bt+e.clientY-by))+'px';
+  b.style.right='auto';b.style.bottom='auto'});
+b.addEventListener('pointerup',function(){drag=false;b.style.cursor='grab'});
+
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+})();
+</script>
+
+<!-- tap the MADE BY OVI badge: the app's own "About / how it was made" page (about.js) -->
+<script type="application/json" id="about">
+{
+  "title": "3D Sound",
+  "tagline": "Spatial audio with head tracking. Four sound sources in a round room, one listener in the middle.",
+  "sections": [
+    {
+      "h": "What it is",
+      "p": [
+        "Four tones, A to D, each placed in 3D around the listener with HRTF panning: the same way your ears tell front from back and left from right.",
+        "Turn on head tracking and turn your phone. The room stays where it is and your head turns inside it, the way real sound behaves."
+      ]
+    },
+    {
+      "h": "How to use it",
+      "list": [
+        "Put on headphones.",
+        "Tap Start, then drag the four coloured sources around the circle.",
+        "Tap Head track and allow motion access, then turn slowly left and right.",
+        "Stop puts everything back to standby. Sound also stops when you leave the app.",
+        "Drag the MADE BY OVI badge anywhere; tap it to read this page."
+      ]
+    },
+    {
+      "h": "How it was made",
+      "p": [
+        "Design by Ovi Demetrian. First shown inside his portfolio The Future Past as the Spatial Audio + Head Tracking demo, version 17, and now its own installable app.",
+        "Web Audio API: one oscillator, gain and HRTF panner per source, the listener turned by the phone's compass with a low-pass filter against sensor jitter.",
+        "It grew from the same idea as the Demetrian Bridge: every sound at its true place, at the same time."
+      ]
+    },
+    {
+      "h": "Next",
+      "list": [
+        "Load your own song and split it into four bands, one per source.",
+        "Shuffle the room: slow motion of the sources on their own.",
+        "Stamp a room you like and come back to it."
+      ]
+    }
+  ],
+  "links": [
+    { "label": "Source on GitHub", "url": "https://github.com/ovidemetrian/SOUND-IN-SPACE" },
+    { "label": "Demetrian Bridge", "url": "https://ovidemetrian.github.io/DEMETRIAN-BRIDGE/" },
+    { "label": "The Future Past", "url": "https://ovidemetrian.github.io/my-future-past/" },
+    { "label": "Media Content Delivery", "url": "https://www.mediacontentdelivery.com" },
+    { "label": "Smart Homes by Ovi", "url": "https://www.smarthomesbyovi.com" }
+  ],
+  "credit": "Design by <b>Ovi Demetrian<\/b> · built with Claude"
+}
+</script>
+<script src="about.js" defer></script>
+</body>
+</html>
