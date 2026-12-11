@@ -169,9 +169,9 @@ h1 .l2{display:block;white-space:nowrap}
 .page .key .ic{position:relative;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55)}
 .page .key:active{transform:translateY(3px) scale(.97);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -6px 12px rgba(0,0,0,.42),inset 0 3px 3px rgba(255,255,255,.22)}
 .page .key.song{--c1:#59e39a;--c2:#0f7a3c;--c3:#05351a;--glow:rgba(70,230,140,.8)}
-.page .key.stop{--c1:#ff6b80;--c2:#8a0c22;--c3:#3a020c;--glow:rgba(255,90,110,.75)}
+.page .key.stop{--c1:#d4143c;--c2:#8c0920;--c3:#3a020a;--glow:rgba(220,30,60,.75)}
 .page .key.go  {--c1:#fff0a8;--c2:#f2b11e;--c3:#9a5a00;--glow:rgba(255,205,60,.85)}
-.page .key.track{--c1:#7fa4ff;--c2:#123391;--c3:#050f33;--glow:rgba(110,160,255,.85)}
+.page .key.track{--c1:#1a52d6;--c2:#0a2068;--c3:#020718;--glow:rgba(30,90,255,.8)}
 .page .key.on{animation:candyGlow 1.8s ease-in-out infinite}
 @keyframes candyGlow{50%{box-shadow:0 7px 16px rgba(0,0,0,.65),0 0 24px 7px var(--glow),inset 0 -8px 14px rgba(0,0,0,.38),inset 0 3px 3px rgba(255,255,255,.28)}}
 /* the four sources: the same candy */
@@ -275,9 +275,9 @@ var audioCtx=null,masterGain=null,sources=[],isPlaying=false,tracking=false,base
 
 var songBuf=null,songName='';
 var sourceDefs=[
-  {color:'radial-gradient(circle at 50% 118%, #ff6b80 0%, #8a0c22 48%, #3a020c 100%)',freq:220,label:'A'},
+  {color:'radial-gradient(circle at 50% 118%, #d4143c 0%, #8c0920 48%, #3a020a 100%)',freq:220,label:'A'},
   {color:'radial-gradient(circle at 50% 118%, #fff0a8 0%, #f2b11e 48%, #9a5a00 100%)',freq:330,label:'B'},
-  {color:'radial-gradient(circle at 50% 118%, #7fa4ff 0%, #123391 48%, #050f33 100%)',freq:440,label:'C'},
+  {color:'radial-gradient(circle at 50% 118%, #1a52d6 0%, #0a2068 48%, #020718 100%)',freq:440,label:'C'},
   {color:'radial-gradient(circle at 50% 118%, #59e39a 0%, #0f7a3c 48%, #05351a 100%)',freq:550,label:'D'}
 ];
 var initialPositions=[{x:.22,y:.32},{x:.78,y:.32},{x:.28,y:.72},{x:.72,y:.72}];
