@@ -90,10 +90,11 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 @keyframes badgeGlow{50%{box-shadow:0 0 0 2px #1d4ed8,0 0 26px 8px rgba(29,78,216,.45)}}
 
 /* phone sideways: only the square, the circle and the objects. Clean. */
-@media (orientation:landscape) and (max-height:540px){
+@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:540px){
   h1,.controls,#badge{display:none}
   .page{padding:0;gap:0}
-  .box{width:100svh;box-shadow:none}
+  .box{width:100vh;width:100svh}
+  #stage{inset:1px}   /* the circle runs to the top and bottom edges of the phone */
 }
 @media (prefers-reduced-motion:reduce){h1,#badge,#stage.live .source{animation:none}}
 </style>
