@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>3D Sound · Spatial Audio + Head Tracking</title>
-<meta name="description" content="3D Sound: drag four sound sources around you, turn your phone and the sound stays put. Spatial audio with head tracking. Design by Ovi Demetrian.">
+<title>SOUND-in-SPACE · Spatial Audio + Head Tracking</title>
+<meta name="description" content="SOUND-in-SPACE: drag four sound sources around you, turn your phone and the sound stays put. Spatial audio with head tracking. Design by Ovi Demetrian.">
 <meta name="author" content="Ovi Demetrian">
 <meta name="theme-color" content="#0a1230">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="3D Sound">
+<meta name="apple-mobile-web-app-title" content="SOUND-in-SPACE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
 <link rel="canonical" href="https://ovidemetrian.github.io/SOUND-IN-SPACE/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="3D Sound · Spatial Audio + Head Tracking">
+<meta property="og:title" content="SOUND-in-SPACE · Spatial Audio + Head Tracking">
 <meta property="og:description" content="Drag four sound sources around you. Turn your phone and the sound stays put. Use headphones.">
 <meta property="og:image" content="https://ovidemetrian.github.io/SOUND-IN-SPACE/icons/icon.svg">
 <style>
@@ -69,6 +69,7 @@ h1{
   background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:rainbowDrift 24s linear infinite;
 }
+h1 .in{text-transform:none}
 h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
 @keyframes rainbowDrift{to{background-position:300% 50%}}
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
@@ -154,10 +155,10 @@ h1 small{font-size:.42em;letter-spacing:.14em;display:block;margin-top:.5cqw}
   <span class="spark" style="left:6%;top:58%;animation-delay:3.4s"></span>
 </div>
 
-<main class="app" aria-label="3D Sound">
+<main class="app" aria-label="SOUND-in-SPACE">
   <div class="top">
     <p class="credit">Design by Ovi Demetrian · Media Content Delivery</p>
-    <h1>3D Sound<small>Spatial audio + head tracking</small></h1>
+    <h1>SOUND-<span class="in">in</span>-SPACE<small>Spatial audio + head tracking</small></h1>
     <p class="sub">Drag the four sources around you. Turn your phone and the sound stays put. Use headphones.</p>
   </div>
 
@@ -381,7 +382,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <!-- tap the MADE BY OVI badge: the app's own "About / how it was made" page (about.js) -->
 <script type="application/json" id="about">
 {
-  "title": "3D Sound",
+  "title": "SOUND-in-SPACE",
   "tagline": "Spatial audio with head tracking. Four sound sources in a round room, one listener in the middle, wearing headphones.",
   "sections": [
     {
