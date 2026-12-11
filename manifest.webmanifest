@@ -1,0 +1,25 @@
+{
+  "name": "3D Sound · Spatial Audio + Head Tracking",
+  "short_name": "3D Sound",
+  "description": "Drag four sound sources around you. Turn your phone and the sound stays put. Design by Ovi Demetrian.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#081030",
+  "theme_color": "#0a1230",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
