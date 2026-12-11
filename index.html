@@ -72,6 +72,8 @@ h1 small{font-size:.6em;letter-spacing:.12em}
   box-shadow:0 5px 0 var(--edge),0 8px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3);
   transition:transform .07s ease,box-shadow .07s ease}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.key .ic{font-size:.95em;line-height:1}
 .key.go{background:linear-gradient(180deg,#f4b322,#d97a06);--edge:#8a4a02}
 .key.track{background:linear-gradient(180deg,#1a3c9a,#0d2a78);--edge:#06153d}
 .key.stop{background:linear-gradient(180deg,#9a1028,#74091c);--edge:#3d040e}
@@ -90,12 +92,30 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 @keyframes badgeGlow{50%{box-shadow:0 0 0 2px #1d4ed8,0 0 26px 8px rgba(29,78,216,.45)}}
 
 /* phone sideways: only the square, the circle and the objects. Clean. */
+@media (pointer:coarse){ .box{width:min(100vw,100svh)} }
 @media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-height:540px){
-  h1,.controls,#badge{display:none}
+  h1,#badge{display:none}
   .page{padding:0;gap:0}
-  .box{width:100vh;width:100svh}
-  #stage{inset:1px}   /* the circle runs to the top and bottom edges of the phone */
+  .box{width:min(100vw,100svh)}
+  /* the keys turn into round buttons and glide in on the right; the volume glides in on the left */
+  .controls{position:fixed;inset:0;width:auto;pointer-events:none;display:block}
+  .keys{position:absolute;right:max(18px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);
+    flex-direction:column;gap:18px;width:auto;pointer-events:auto}
+  .key{flex:none;width:64px;height:64px;max-width:none;border-radius:50%;padding:0;
+    box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
+    animation:glideR .55s cubic-bezier(.2,.9,.25,1.15) both}
+  .key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}
+  .key .lb{display:none}.key .ic{font-size:22px}
+  .key:active{transform:translateY(3px)}
+  .key.on{animation:glideR .55s cubic-bezier(.2,.9,.25,1.15) both,glow 1.8s ease-in-out .6s infinite}
+  .vol{position:absolute;left:max(18px,env(safe-area-inset-left));top:50%;width:46px;height:200px;margin-top:-100px;
+    flex-direction:column;justify-content:center;gap:10px;pointer-events:auto;animation:glideL .55s cubic-bezier(.2,.9,.25,1.15) .1s both}
+  .vol label{display:none}
+  .vol input{writing-mode:vertical-lr;direction:rtl;width:30px;height:160px;flex:none}
+  .vol .val{width:auto;text-align:center}
 }
+@keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
+@keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){h1,#badge,#stage.live .source{animation:none}}
 </style>
 </head>
@@ -113,9 +133,9 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 
   <div class="controls">
     <div class="keys">
-      <button type="button" class="key go" id="playBtn">▶ Start</button>
-      <button type="button" class="key track" id="trackBtn">Head track</button>
-      <button type="button" class="key stop" id="stopBtn">■ Stop</button>
+      <button type="button" class="key go" id="playBtn" aria-label="Start"><span class="ic">▶</span><span class="lb">Start</span></button>
+      <button type="button" class="key track" id="trackBtn" aria-label="Head track"><span class="ic">◎</span><span class="lb">Head track</span></button>
+      <button type="button" class="key stop" id="stopBtn" aria-label="Stop"><span class="ic">■</span><span class="lb">Stop</span></button>
     </div>
     <div class="vol">
       <label for="master">Volume</label>
@@ -174,6 +194,7 @@ var sourceDefs=[
 var initialPositions=[{x:.22,y:.32},{x:.78,y:.32},{x:.28,y:.72},{x:.72,y:.72}];
 var MAX_R=44; // % of the room, keeps orbs inside the circle
 
+function label(b,t){b.querySelector('.lb').textContent=t;b.setAttribute('aria-label',t)}
 function setStatus(t,on){statusEl.textContent=t;statusEl.className='status'+(on?' on':'')}
 
 function placeOrb(el,left,top){
@@ -277,14 +298,14 @@ function enableTracking(){
     if(perm!=='granted'){setStatus('Motion permission denied');return}
     window.addEventListener('deviceorientation',handleOrientation,true);
     tracking=true;baseYaw=null;smoothedYaw=0;
-    trackBtn.textContent='Tracking on';trackBtn.classList.add('on');
+    label(trackBtn,'Tracking on');trackBtn.classList.add('on');
     setStatus('Head tracking active · turn your device',true);
   },function(){setStatus('Could not ask for motion permission')});
 }
 function disableTracking(){
   window.removeEventListener('deviceorientation',handleOrientation,true);
   tracking=false;baseYaw=null;smoothedYaw=0;setListenerOrientation(0);
-  trackBtn.textContent='Head track';trackBtn.classList.remove('on');
+  label(trackBtn,'Head track');trackBtn.classList.remove('on');
 }
 
 // ---------- keys ----------
@@ -294,14 +315,14 @@ playBtn.addEventListener('click',function(){
     if(isPlaying)return;
     var now=audioCtx.currentTime;
     sources.forEach(function(s){s.osc.start();s.gain.gain.setValueAtTime(0,now);s.gain.gain.linearRampToValueAtTime(.22,now+.04)});
-    isPlaying=true;playBtn.textContent='Playing';playBtn.classList.add('on');stage.classList.add('live');
+    isPlaying=true;label(playBtn,'Playing');playBtn.classList.add('on');stage.classList.add('live');
     setStatus(tracking?'Playing · head tracking active':'Playing · drag the sources',true);
   };
   if(audioCtx.state==='suspended')audioCtx.resume().then(go);else go();
 });
 
 function resetUI(){
-  isPlaying=false;playBtn.textContent='▶ Start';playBtn.classList.remove('on');stage.classList.remove('live');
+  isPlaying=false;label(playBtn,'Start');playBtn.classList.remove('on');stage.classList.remove('live');
   disableTracking();
   stage.querySelectorAll('.source').forEach(function(el,i){el.style.left=initialPositions[i].x*100+'%';el.style.top=initialPositions[i].y*100+'%'});
   setStatus('Standby · head tracking off');
