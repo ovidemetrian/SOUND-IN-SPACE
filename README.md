@@ -1,4 +1,6 @@
-# 3D Sound · Spatial Audio + Head Tracking
+# SOUND-in-SPACE
+
+Spatial audio + head tracking.
 
 Four sound sources in a round room, one listener in the middle. Drag the sources around you; turn on head tracking and turn your phone, and the room stays put while your head turns inside it.
 
