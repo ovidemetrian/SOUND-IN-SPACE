@@ -1,5 +1,5 @@
-const CACHE = '3d-sound-v1';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'about.js',
+const CACHE = '3d-sound-v2';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'about.js', 'listener.js',
   'icons/icon.svg'];
 
 self.addEventListener('install', e => {
