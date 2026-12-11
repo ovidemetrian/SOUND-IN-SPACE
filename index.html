@@ -31,7 +31,7 @@ body{background:linear-gradient(180deg,#000 0%,#02040c 58%,#000 100%)}
 .space canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .space .hz{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#8fe9ff;
   box-shadow:0 0 16px 3px rgba(0,190,255,.6),0 0 60px 12px rgba(0,120,255,.22)}
-.space::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.25)}
+.space::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.08)}
 
 /* page: title above the box, controls below it */
 .page{position:relative;z-index:1;height:100%;height:100svh;
@@ -198,9 +198,9 @@ h1 .l2{display:block;white-space:nowrap}
   function draw(ms){
     gx.setTransform(DPR,0,0,DPR,0,0);gx.clearRect(0,0,W,H);
     var cx=W/2,hz=HZ,deep=H-hz;if(deep<8)return;
-    var f=deep,sq=91/deep,ph=still?0:(ms/2600)%1;gx.lineWidth=1.2;
-    function line(x1,y1,x2,y2,a){gx.strokeStyle='rgba(0,200,255,'+a.toFixed(3)+')';gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();
-      gx.strokeStyle='rgba(0,200,255,'+(a*.55).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,2*hz-y1);gx.lineTo(x2,2*hz-y2);gx.stroke()}
+    var f=deep,sq=91/deep,ph=still?0:(ms/2600)%1;gx.lineWidth=1.3;
+    function line(x1,y1,x2,y2,a){gx.strokeStyle='rgba(170,235,255,'+Math.min(1,a*1.7).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();
+      gx.strokeStyle='rgba(170,235,255,'+Math.min(1,a*1.7*.6).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,2*hz-y1);gx.lineTo(x2,2*hz-y2);gx.stroke()}
     for(var k=-160;k<=160;k++){var X=k*sq;line(cx,hz,cx+f*X/.5,hz+f/.5,.34)}
     for(var n=0;n<400;n++){var Z=1+(n-ph)*sq;if(Z<=.05)continue;var y=hz+f/Z;if(y>H+2)continue;if(y-hz<.7)break;line(0,y,W,y,Math.min(.5,(y-hz)/deep*1.2))}
     var d=Math.min(deep,110),dn=gx.createLinearGradient(0,hz,0,hz+d),up=gx.createLinearGradient(0,hz,0,hz-d);
