@@ -241,7 +241,24 @@ h1 .l2{display:block;white-space:nowrap}
     function line(x1,y1,x2,y2,a){gx.strokeStyle='rgba(170,235,255,'+Math.min(1,a*1.7).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,y1);gx.lineTo(x2,y2);gx.stroke();
       gx.strokeStyle='rgba(170,235,255,'+Math.min(1,a*1.7*.6).toFixed(3)+')';gx.beginPath();gx.moveTo(x1,2*hz-y1);gx.lineTo(x2,2*hz-y2);gx.stroke()}
     for(var k=-160;k<=160;k++){var X=k*sq;line(cx,hz,cx+f*X/.5,hz+f/.5,.34)}
-    for(var n=0;n<400;n++){var Z=1+(n-ph)*sq;if(Z<=.05)continue;var y=hz+f/Z;if(y>H+2)continue;if(y-hz<.7)break;line(0,y,W,y,Math.min(.5,(y-hz)/deep*1.2))}
+    /* the floor as a spectrum: every cross line listens to its own frequency. Near you the bass, toward the horizon the highs.
+       A line lights up and thickens when its frequency is in the music: red in the bass, yellow in the mids, blue in the highs. */
+    var spec=null,sr=48000,on=amp>.01&&window.SIS_AN;
+    if(on){var an=window.SIS_AN;if(!fbuf||fbuf.length!==an.frequencyBinCount)fbuf=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(fbuf);spec=fbuf;sr=an.context.sampleRate}
+    for(var n=0;n<400;n++){var Z=1+(n-ph)*sq;if(Z<=.05)continue;var y=hz+f/Z;if(y>H+2)continue;if(y-hz<.7)break;
+      var base=Math.min(.5,(y-hz)/deep*1.2);
+      if(!spec){line(0,y,W,y,base);continue}
+      var tz=Math.min(1,Math.log(Z)/Math.log(deep/.7)),hzF=40*Math.pow(16000/40,tz), /* by depth: the nearest lines are the bass, the horizon the highs */lo=Math.max(1,Math.floor(hzF*.8/(sr/2)*spec.length)),hi=Math.min(spec.length-1,Math.ceil(hzF*1.25/(sr/2)*spec.length)),pk=0;
+      for(var q=lo;q<=hi;q++)if(spec[q]>pk)pk=spec[q]; /* each line covers its own slice of the spectrum, not one point */
+      var v=Math.min(1,Math.pow(pk/255,1.25)*1.35)*amp;
+      if(v<.03){line(0,y,W,y,base);continue}
+      var col=hzF<250?[255,77,94]:hzF<900?[255,120+Math.round((hzF-250)/650*59),60]:hzF<3500?[244,179,34]:[59,140,255];
+      if(hzF>=2500&&hzF<3500){var k=(hzF-2500)/1000;col=[Math.round(244+(59-244)*k),Math.round(179+(140-179)*k),Math.round(34+(255-34)*k)]}
+      var a=Math.min(1,base*1.7+v),w=1.3+v*2.6,m=Math.min(1,v*1.6);
+      gx.lineWidth=w;gx.strokeStyle='rgba('+Math.round(170+(col[0]-170)*m)+','+Math.round(235+(col[1]-235)*m)+','+Math.round(255+(col[2]-255)*m)+','+a.toFixed(3)+')';
+      gx.shadowColor='rgba('+col+','+(.8*m).toFixed(2)+')';gx.shadowBlur=8*m;
+      gx.beginPath();gx.moveTo(0,y);gx.lineTo(W,y);gx.stroke();
+      gx.globalAlpha=.6;gx.beginPath();gx.moveTo(0,2*hz-y);gx.lineTo(W,2*hz-y);gx.stroke();gx.globalAlpha=1;gx.lineWidth=1.3;gx.shadowBlur=0}
     var d=Math.min(deep,110),dn=gx.createLinearGradient(0,hz,0,hz+d),up=gx.createLinearGradient(0,hz,0,hz-d);
     /* the horizon glows: pale light where floor and sky meet, softening the far lines like the last light of a sunset */
     [dn,up].forEach(function(gr){gr.addColorStop(0,'rgba(225,244,255,.42)');gr.addColorStop(.22,'rgba(160,220,255,.16)');gr.addColorStop(.6,'rgba(90,170,255,.05)');gr.addColorStop(1,'rgba(0,0,0,0)')});
@@ -251,7 +268,7 @@ h1 .l2{display:block;white-space:nowrap}
   /* the horizon wave, red, yellow and blue, fine and smooth, edge to edge, only while the sound plays.
      Each colour follows its own part of the music: red the bass (A), yellow the low-mids (B), blue the high-mids and highs (C, D).
      Fast rise on a hit, slow fall after it, like a meter. */
-  var amp=0,buf=null,hzl=null,COLS=[[255,77,94],[244,179,34],[59,140,255]],GROUPS=[[0],[1],[2,3]],env=[0,0,0];
+  var fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,77,94],[244,179,34],[59,140,255]],GROUPS=[[0],[1],[2,3]],env=[0,0,0];
   function rms(an){if(!an)return 0;if(!buf||buf.length!==an.fftSize)buf=new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);var t=0;for(var i=0;i<buf.length;i++)t+=buf[i]*buf[i];return Math.sqrt(t/buf.length)}
   function wave(ms,hz){
@@ -365,7 +382,7 @@ function initAudio(){
   audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   masterGain=audioCtx.createGain();masterGain.gain.value=parseFloat(masterSlider.value);
   masterGain.connect(audioCtx.destination);
-  window.SIS_AN=audioCtx.createAnalyser();window.SIS_AN.fftSize=512;masterGain.connect(window.SIS_AN);
+  window.SIS_AN=audioCtx.createAnalyser();window.SIS_AN.fftSize=4096;window.SIS_AN.smoothingTimeConstant=.5;masterGain.connect(window.SIS_AN);
   var L=audioCtx.listener;
   if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0}else L.setPosition(0,0,0);
   setListenerOrientation(0);
