@@ -80,15 +80,17 @@ h1 .l2{display:block;white-space:nowrap}
 .key{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .key .ic{font-size:.95em;line-height:1}
 /* upright: the same three round buttons, gliding up into place under the circle */
-.keys{gap:26px}
+.keys{gap:20px}
 .key{flex:none;width:68px;height:68px;max-width:none;border-radius:50%;padding:0;border:1px solid #fff;
   box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
   animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) both}
-.key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}
+.key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}.key:nth-child(4){animation-delay:.24s}
 .key .lb{display:none}.key .ic{font-size:34px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .key:active{transform:translateY(3px)}
 .key.on{animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) both,glow 1.8s ease-in-out .6s infinite}
 .vol{animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) .22s both}
+.key.song{background:linear-gradient(180deg,#178a4a,#0d5c30);--edge:#06301a}
+.key.song.on{--glow:rgba(63,220,130,.85)}
 .key.go{background:linear-gradient(180deg,#f4b322,#d97a06);--edge:#8a4a02}
 .key.track{background:linear-gradient(180deg,#1a3c9a,#0d2a78);--edge:#06153d}
 .key.stop{background:linear-gradient(180deg,#9a1028,#74091c);--edge:#3d040e}
@@ -96,7 +98,7 @@ h1 .l2{display:block;white-space:nowrap}
 .key.go.on{--glow:rgba(244,179,34,.85)}.key.track.on{--glow:rgba(80,140,255,.9)}
 @keyframes glow{50%{box-shadow:0 5px 0 var(--edge),0 0 22px 6px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}}
 /* the volume: a mixing-desk fader, lined up with the buttons */
-.vol{display:flex;align-items:center;justify-content:center;width:calc(3 * 68px + 2 * 26px)} /* exactly as long as the row of buttons: left edge to right edge */
+.vol{display:flex;align-items:center;justify-content:center;width:calc(4 * 68px + 3 * 20px)} /* exactly as long as the row of buttons: left edge to right edge */
 .vol label,.vol .val{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fader{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:none;--v:32%}
 .fader:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:8px}
@@ -132,15 +134,15 @@ h1 .l2{display:block;white-space:nowrap}
   /* the keys turn into round buttons and glide in, centred in the space left of the circle; the volume in the space right of it */
   .controls{position:fixed;inset:0;width:auto;pointer-events:none;display:block}
   .keys{position:absolute;left:calc((100vw - min(100vw,100svh))/4);top:50%;transform:translate(-50%,-50%);
-    flex-direction:column;gap:18px;width:auto;pointer-events:auto}
+    flex-direction:column;gap:14px;width:auto;pointer-events:auto}
   .key{flex:none;width:68px;height:68px;max-width:none;border-radius:50%;padding:0;border:1px solid #fff;
     box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
     animation:glideL .55s cubic-bezier(.2,.9,.25,1.15) both}
-  .key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}
+  .key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}.key:nth-child(4){animation-delay:.24s}
   .key .lb{display:none}.key .ic{font-size:34px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   .key:active{transform:translateY(3px)}
   .key.on{animation:glideL .55s cubic-bezier(.2,.9,.25,1.15) both,glow 1.8s ease-in-out .6s infinite}
-  .vol{position:absolute;right:calc((100vw - min(100vw,100svh))/4);top:50%;width:56px;height:calc(3 * 68px + 2 * 18px);transform:translate(50%,-50%);
+  .vol{position:absolute;right:calc((100vw - min(100vw,100svh))/4);top:50%;width:56px;height:calc(4 * 68px + 3 * 14px);transform:translate(50%,-50%);
     flex-direction:column;justify-content:center;gap:10px;pointer-events:auto;animation:glideR .55s cubic-bezier(.2,.9,.25,1.15) .1s both}
   .fader{writing-mode:vertical-lr;direction:rtl;width:56px;height:100%;flex:none}
   .fader::-webkit-slider-runnable-track{width:14px;height:auto;
@@ -171,6 +173,7 @@ h1 .l2{display:block;white-space:nowrap}
 
   <div class="controls">
     <div class="keys">
+      <button type="button" class="key song" id="songBtn" aria-label="Load a song"><span class="ic">♪</span><span class="lb">Load a song</span></button>
       <button type="button" class="key go" id="playBtn" aria-label="Start"><span class="ic">▶</span><span class="lb">Start</span></button>
       <button type="button" class="key track" id="trackBtn" aria-label="Head track"><span class="ic">◎</span><span class="lb">Head track</span></button>
       <button type="button" class="key stop" id="stopBtn" aria-label="Stop"><span class="ic">■</span><span class="lb">Stop</span></button>
@@ -181,6 +184,7 @@ h1 .l2{display:block;white-space:nowrap}
       <span class="val" id="masterVal">0.32</span>
     </div>
   </div>
+  <input type="file" id="songIn" accept="audio/*" hidden>
   <p class="status" id="status" aria-live="polite">Standby · head tracking off</p>
 </main>
 
@@ -244,6 +248,7 @@ if(window.LISTENER_IMG)listenerEl.style.backgroundImage='url('+window.LISTENER_I
 
 var audioCtx=null,masterGain=null,sources=[],isPlaying=false,tracking=false,baseYaw=null,smoothedYaw=0;
 
+var songBuf=null,songName='';
 var sourceDefs=[
   {color:'radial-gradient(circle at 32% 28%, #ff8a87, #e5484d 55%, #a12028)',freq:220,label:'A'},
   {color:'radial-gradient(circle at 32% 28%, #ffd66e, #f0a800 55%, #a87400)',freq:330,label:'B'},
@@ -319,13 +324,28 @@ function initAudio(){
   var L=audioCtx.listener;
   if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0}else L.setPosition(0,0,0);
   setListenerOrientation(0);
-  sources=sourceDefs.map(function(def){
-    var osc=audioCtx.createOscillator();osc.type='sine';osc.frequency.value=def.freq;
+  /* with a song loaded: one player, split by Linkwitz-Riley crossovers (250 / 900 / 3500 Hz) into four bands,
+     A bass, B low-mid, C high-mid, D highs, each band its own source in 3D. Without a song: four test tones. */
+  var song=null;
+  if(songBuf){song=audioCtx.createBufferSource();song.buffer=songBuf;song.loop=true;}
+  function filt(type,f){var b=audioCtx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=-3.0103;return b} /* Web Audio reads Q in dB here: -3.01 dB = Butterworth, so two in a row make a true Linkwitz-Riley crossover */
+  function chain(nodes){for(var i=0;i<nodes.length-1;i++)nodes[i].connect(nodes[i+1]);return nodes}
+  var XO=[250,900,3500];
+  sources=sourceDefs.map(function(def,i){
     var gain=audioCtx.createGain();gain.gain.value=0;
     var p=audioCtx.createPanner();
     p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.maxDistance=18;p.rolloffFactor=1.15;
-    osc.connect(gain);gain.connect(p);p.connect(masterGain);
-    return {osc:osc,gain:gain,panner:p};
+    gain.connect(p);p.connect(masterGain);
+    if(song){
+      var f=[];
+      if(i>0){f.push(filt('highpass',XO[i-1]),filt('highpass',XO[i-1]));}
+      if(i<3){f.push(filt('lowpass',XO[i]),filt('lowpass',XO[i]));}
+      chain(f);song.connect(f[0]);f[f.length-1].connect(gain);
+      return {osc:song,gain:gain,panner:p,level:.9};
+    }
+    var osc=audioCtx.createOscillator();osc.type='sine';osc.frequency.value=def.freq;
+    osc.connect(gain);
+    return {osc:osc,gain:gain,panner:p,level:.22};
   });
   sourceDefs.forEach(function(_,i){updatePanner(i)});
 }
@@ -374,7 +394,9 @@ playBtn.addEventListener('click',function(){
   var go=function(){
     if(isPlaying)return;
     var now=audioCtx.currentTime;
-    sources.forEach(function(s){s.osc.start();s.gain.gain.setValueAtTime(0,now);s.gain.gain.linearRampToValueAtTime(.22,now+.04)});
+    var started=[];
+    sources.forEach(function(s){if(started.indexOf(s.osc)<0){s.osc.start();started.push(s.osc);}
+      s.gain.gain.setValueAtTime(0,now);s.gain.gain.linearRampToValueAtTime(s.level,now+.05)});
     isPlaying=true;window.SIS_ON=true;label(playBtn,'Playing');playBtn.classList.add('on');stage.classList.add('live');
     setStatus(tracking?'Playing · head tracking active':'Playing · drag the sources',true);
   };
@@ -416,6 +438,23 @@ window.addEventListener('pagehide',hardKill);
 
 createUI();
 
+// ---------- ♪ load a song from the phone ----------
+var songBtn=$('songBtn'),songIn=$('songIn');
+songBtn.addEventListener('click',function(){songIn.value='';songIn.click()});
+songIn.addEventListener('change',function(){
+  var file=songIn.files&&songIn.files[0];if(!file)return;
+  label(songBtn,'Loading');setStatus('Loading '+file.name);
+  var tmp=new(window.AudioContext||window.webkitAudioContext)();
+  file.arrayBuffer().then(function(ab){return new Promise(function(ok,no){tmp.decodeAudioData(ab,ok,no)})})
+  .then(function(buf){
+    songBuf=buf;songName=file.name.replace(/\.[^.]+$/,'');
+    try{tmp.close()}catch(e){}
+    songBtn.classList.add('on');label(songBtn,'Song: '+songName);
+    var wasPlaying=isPlaying;fullStop();
+    setTimeout(function(){playBtn.click()},80); // play the song right away
+  },function(){try{tmp.close()}catch(e){}label(songBtn,'Load a song');setStatus('Could not open that file');});
+});
+
 // tap the empty space (or the head) to start / stop: the only control when the phone is sideways
 stage.addEventListener('click',function(e){if(e.target!==stage)return;if(isPlaying)fullStop();else playBtn.click();});
 
@@ -448,7 +487,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
       "h": "How to use it",
       "list": [
         "Put on headphones.",
-        "Tap Start, then drag the four coloured sources around the circle.",
+        "Tap ♪ to load a song from your phone. It is split into four bands: A bass (red), B low-mid (yellow), C high-mid (blue), D highs (green), each placed in 3D around you.",
+        "Tap ▶ Start, then drag the four coloured sources around the circle. With no song loaded, they play four test tones.",
         "Tap Head track and allow motion access, then turn slowly left and right.",
         "Stop puts everything back to standby. Sound also stops when you leave the app.",
         "Tap the empty space inside the circle to start or stop. Turn the phone sideways for the clean view: just the circle.",
@@ -466,7 +506,6 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
     {
       "h": "Next",
       "list": [
-        "Load your own song and split it into four bands, one per source.",
         "Shuffle the room: slow motion of the sources on their own.",
         "Stamp a room you like and come back to it."
       ]
