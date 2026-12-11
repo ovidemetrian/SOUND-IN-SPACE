@@ -142,6 +142,7 @@ h1 .l2{display:block;white-space:nowrap}
   .key .lb{display:none}.key .ic{font-size:34px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   .key:active{transform:translateY(3px)}
   .key.on{animation:glideL .55s cubic-bezier(.2,.9,.25,1.15) both,glow 1.8s ease-in-out .6s infinite}
+  .page .key.on{animation:glideL .55s cubic-bezier(.2,.9,.25,1.15) both,candyGlow 1.8s ease-in-out .6s infinite}
   .vol{position:absolute;right:calc((100vw - min(100vw,100svh))/4);top:50%;width:56px;height:calc(4 * 68px + 3 * 14px);transform:translate(50%,-50%);
     flex-direction:column;justify-content:center;gap:10px;pointer-events:auto;animation:glideR .55s cubic-bezier(.2,.9,.25,1.15) .1s both}
   .fader{writing-mode:vertical-lr;direction:rtl;width:56px;height:100%;flex:none}
@@ -157,6 +158,29 @@ h1 .l2{display:block;white-space:nowrap}
 @keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
 @keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){h1 .w,#badge,#stage.live .source{animation:none}}
+
+/* ===== CANDY: glossy 3D spheres for the keys and the sources ===== */
+.page .key{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.95);
+  background:radial-gradient(circle at 50% 118%,var(--c1) 0%,var(--c2) 48%,var(--c3) 100%);
+  box-shadow:0 7px 16px rgba(0,0,0,.65),0 2px 3px rgba(0,0,0,.5),inset 0 -8px 14px rgba(0,0,0,.38),inset 0 3px 3px rgba(255,255,255,.28)}
+/* the gloss: a soft white highlight across the top half, like light on a candy */
+.page .key::before{content:'';position:absolute;left:16%;right:16%;top:5%;height:44%;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.12) 85%,rgba(255,255,255,0));z-index:-1;pointer-events:none}
+.page .key .ic{position:relative;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.page .key:active{transform:translateY(3px) scale(.97);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -6px 12px rgba(0,0,0,.42),inset 0 3px 3px rgba(255,255,255,.22)}
+.page .key.song{--c1:#59e39a;--c2:#0f7a3c;--c3:#05351a;--glow:rgba(70,230,140,.8)}
+.page .key.stop{--c1:#ff6b80;--c2:#8a0c22;--c3:#3a020c;--glow:rgba(255,90,110,.75)}
+.page .key.go  {--c1:#fff0a8;--c2:#f2b11e;--c3:#9a5a00;--glow:rgba(255,205,60,.85)}
+.page .key.track{--c1:#7fa4ff;--c2:#123391;--c3:#050f33;--glow:rgba(110,160,255,.85)}
+.page .key.on{animation:candyGlow 1.8s ease-in-out infinite}
+@keyframes candyGlow{50%{box-shadow:0 7px 16px rgba(0,0,0,.65),0 0 24px 7px var(--glow),inset 0 -8px 14px rgba(0,0,0,.38),inset 0 3px 3px rgba(255,255,255,.28)}}
+/* the four sources: the same candy */
+.page .source{isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 5px 12px rgba(0,0,0,.65),inset 0 -5px 9px rgba(0,0,0,.38),inset 0 2px 2px rgba(255,255,255,.3)}
+.page .source::before{content:'';position:absolute;left:16%;right:16%;top:5%;height:44%;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.1) 85%,rgba(255,255,255,0));z-index:-1;pointer-events:none}
+.page .source{text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.page .source.held{box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.45),0 0 26px rgba(255,240,200,.75),inset 0 -5px 9px rgba(0,0,0,.38)}
 </style>
 </head>
 <body>
@@ -174,9 +198,10 @@ h1 .l2{display:block;white-space:nowrap}
   <div class="controls">
     <div class="keys">
       <button type="button" class="key song" id="songBtn" aria-label="Load a song"><span class="ic">♪</span><span class="lb">Load a song</span></button>
+      <button type="button" class="key stop" id="stopBtn" aria-label="Stop"><span class="ic">■</span><span class="lb">Stop</span></button>
       <button type="button" class="key go" id="playBtn" aria-label="Start"><span class="ic">▶</span><span class="lb">Start</span></button>
       <button type="button" class="key track" id="trackBtn" aria-label="Head track"><span class="ic">◎</span><span class="lb">Head track</span></button>
-      <button type="button" class="key stop" id="stopBtn" aria-label="Stop"><span class="ic">■</span><span class="lb">Stop</span></button>
+
     </div>
     <div class="vol">
       <label for="master">Volume</label>
@@ -250,10 +275,10 @@ var audioCtx=null,masterGain=null,sources=[],isPlaying=false,tracking=false,base
 
 var songBuf=null,songName='';
 var sourceDefs=[
-  {color:'radial-gradient(circle at 32% 28%, #ff8a87, #e5484d 55%, #a12028)',freq:220,label:'A'},
-  {color:'radial-gradient(circle at 32% 28%, #ffd66e, #f0a800 55%, #a87400)',freq:330,label:'B'},
-  {color:'radial-gradient(circle at 32% 28%, #7ab4ff, #2f6feb 55%, #1a4bb8)',freq:440,label:'C'},
-  {color:'radial-gradient(circle at 32% 28%, #6fdd8b, #2ea043 55%, #1a6b2d)',freq:550,label:'D'}
+  {color:'radial-gradient(circle at 50% 118%, #ff6b80 0%, #8a0c22 48%, #3a020c 100%)',freq:220,label:'A'},
+  {color:'radial-gradient(circle at 50% 118%, #fff0a8 0%, #f2b11e 48%, #9a5a00 100%)',freq:330,label:'B'},
+  {color:'radial-gradient(circle at 50% 118%, #7fa4ff 0%, #123391 48%, #050f33 100%)',freq:440,label:'C'},
+  {color:'radial-gradient(circle at 50% 118%, #59e39a 0%, #0f7a3c 48%, #05351a 100%)',freq:550,label:'D'}
 ];
 var initialPositions=[{x:.22,y:.32},{x:.78,y:.32},{x:.28,y:.72},{x:.72,y:.72}];
 var MAX_R=44; // % of the room, keeps orbs inside the circle
