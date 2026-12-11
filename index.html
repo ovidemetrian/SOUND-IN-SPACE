@@ -74,6 +74,16 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
 .key{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .key .ic{font-size:.95em;line-height:1}
+/* upright: the same three round buttons, gliding up into place under the circle */
+.keys{gap:26px}
+.key{flex:none;width:64px;height:64px;max-width:none;border-radius:50%;padding:0;
+  box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);
+  animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) both}
+.key:nth-child(2){animation-delay:.08s}.key:nth-child(3){animation-delay:.16s}
+.key .lb{display:none}.key .ic{font-size:22px}
+.key:active{transform:translateY(3px)}
+.key.on{animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) both,glow 1.8s ease-in-out .6s infinite}
+.vol{animation:glideU .55s cubic-bezier(.2,.9,.25,1.15) .22s both}
 .key.go{background:linear-gradient(180deg,#f4b322,#d97a06);--edge:#8a4a02}
 .key.track{background:linear-gradient(180deg,#1a3c9a,#0d2a78);--edge:#06153d}
 .key.stop{background:linear-gradient(180deg,#9a1028,#74091c);--edge:#3d040e}
@@ -114,6 +124,7 @@ h1 small{font-size:.6em;letter-spacing:.12em}
   .vol input{writing-mode:vertical-lr;direction:rtl;width:30px;height:160px;flex:none}
   .vol .val{width:auto;text-align:center}
 }
+@keyframes glideU{from{opacity:0;translate:0 90px}to{opacity:1;translate:0 0}}
 @keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
 @keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){h1,#badge,#stage.live .source{animation:none}}
