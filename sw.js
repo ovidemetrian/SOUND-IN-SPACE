@@ -1,4 +1,4 @@
-const CACHE = '3d-sound-v6';
+const CACHE = 'sound-in-space-v7';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'about.js', 'listener.js',
   'icons/icon.svg'];
 
