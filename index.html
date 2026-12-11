@@ -36,12 +36,16 @@ body{background:linear-gradient(180deg,#000 0%,#02040c 58%,#000 100%)}
 /* page: title above the box, controls below it */
 .page{position:relative;z-index:1;height:100%;height:100svh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px 0}
-h1{font-size:clamp(15px,4.4vw,24px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+h1{font-size:clamp(22px,6.6vw,36px);font-weight:900;letter-spacing:.05em;text-transform:uppercase;line-height:1.15;
+  text-align:center;padding:0 10px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.6))}
+/* the rainbow runs on the words; the sparkle keeps its own colours */
+h1 .w{white-space:nowrap;
   background:linear-gradient(90deg,#ff5f56,#ffbd2e,#f8e71c,#27c93f,#29b6f6,#7c6bf6,#e05fd0,#ff5f56);
   background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:rainbowDrift 24s linear infinite;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.6))}
+  animation:rainbowDrift 24s linear infinite}
+h1 .w2{animation-delay:-8s}
 h1 .in{text-transform:none}
-h1 small{font-size:.6em;letter-spacing:.12em}
+h1 .sp{display:inline-block;margin:0 .15em}
 @keyframes rainbowDrift{to{background-position:300% 50%}}
 
 /* THE BOX: black square, 1:1 */
@@ -127,14 +131,14 @@ h1 small{font-size:.6em;letter-spacing:.12em}
 @keyframes glideU{from{opacity:0;translate:0 90px}to{opacity:1;translate:0 0}}
 @keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
 @keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){h1,#badge,#stage.live .source{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .w,#badge,#stage.live .source{animation:none}}
 </style>
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas id="grid"></canvas><div class="hz"></div></div>
 
 <main class="page" aria-label="SOUND-in-SPACE">
-  <h1>SOUND-<span class="in">in</span>-SPACE <small>· 3D Spatial Audio</small></h1>
+  <h1><span class="w">SOUND-<span class="in">in</span>-SPACE</span> <span class="sp" aria-hidden="true">✨</span> <span class="w w2">3D Spatial Audio</span></h1>
 
   <div class="box">
     <div id="stage" aria-label="Listening space. Tap empty space to start or stop. Drag the sources, or focus one and use the arrow keys.">
