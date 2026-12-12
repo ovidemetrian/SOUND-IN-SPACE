@@ -120,19 +120,17 @@ h1 .l2{display:block;white-space:nowrap}
     linear-gradient(90deg,#9aa3ad,#e9edf2 45%,#e9edf2 55%,#7d8690);box-shadow:0 4px 8px rgba(0,0,0,.6)}
 .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* MADE BY OVI: a double-pointed tag (arrow left and right), the words bouncing side to side inside it.
-   Tap: the info page. Pull it: it stretches a little and springs back. */
-#badge{position:fixed;right:14px;bottom:14px;z-index:30;touch-action:none;cursor:pointer;user-select:none;
-  width:172px;height:42px;filter:drop-shadow(0 0 6px rgba(250,204,21,.6)) drop-shadow(0 0 14px rgba(220,38,38,.45));
-  animation:badgeGlow 2.6s ease-in-out infinite;transition:transform .7s cubic-bezier(.3,1.7,.45,1)}
-#badge .bs{position:absolute;inset:0;clip-path:polygon(0 50%,13% 0,87% 0,100% 50%,87% 100%,13% 100%);
-  background:linear-gradient(90deg,#dc2626,#FACC15 50%,#1d4ed8)}
-#badge .bi{position:absolute;inset:2px;clip-path:polygon(0 50%,13% 0,87% 0,100% 50%,87% 100%,13% 100%);
-  background:linear-gradient(180deg,#1a1a1a,#050505);overflow:hidden;display:flex;align-items:center;justify-content:center}
-#badge .bt{color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;white-space:nowrap;
-  animation:badgeBounce 1.8s cubic-bezier(.45,0,.55,1) infinite alternate}
-@keyframes badgeBounce{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
-@keyframes badgeGlow{50%{filter:drop-shadow(0 0 6px rgba(29,78,216,.7)) drop-shadow(0 0 16px rgba(29,78,216,.45))}}
+/* MADE BY OVI ↔ OVI STYLE: the glass pill from Make It Wave, top-right corner.
+   It reads MADE BY OVI, slides to OVI STYLE 🫴, holds, slides back. Tap: info page. Pull: it stretches and springs back. */
+#badge{position:fixed;top:12px;right:12px;z-index:30;padding:7px 14px;border-radius:999px;font:800 11px/1 Helvetica,Arial,sans-serif;letter-spacing:.22em;
+  color:#fff;cursor:pointer;touch-action:none;user-select:none;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 0 14px rgba(244,179,34,.55),0 0 28px rgba(58,123,255,.35);animation:badgeGlow 3.5s ease-in-out infinite;
+  transition:transform .7s cubic-bezier(.3,1.7,.45,1)}
+@keyframes badgeGlow{50%{box-shadow:0 0 20px rgba(255,80,90,.6),0 0 36px rgba(244,179,34,.4)}}
+#badge .bw{display:inline-block;overflow:hidden;vertical-align:top;white-space:nowrap}
+#badge .bt{display:inline-block;will-change:transform}
+#badge .palm{letter-spacing:0;font-size:1.25em;line-height:0;vertical-align:-.08em}
 
 /* phone sideways: only the square, the circle and the objects. Clean. */
 @media (pointer:coarse){ .box{width:min(100vw,100svh)} }
@@ -166,7 +164,7 @@ h1 .l2{display:block;white-space:nowrap}
 @keyframes glideU{from{opacity:0;translate:0 90px}to{opacity:1;translate:0 0}}
 @keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
 @keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){h1 .w,#badge,#badge .bt,#stage.live .source{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .w,#badge,#stage.live .source{animation:none}}
 
 /* ===== CANDY: glossy 3D spheres for the keys and the sources ===== */
 .page .key{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.95);
@@ -232,7 +230,7 @@ h1 .l2{display:block;white-space:nowrap}
   <p class="status" id="status" aria-live="polite">Standby · head tracking off</p>
 </main>
 
-<div id="badge" aria-hidden="true"><span class="bs"></span><span class="bi"><span class="bt">MADE BY OVI</span></span></div>
+<div id="badge" aria-hidden="true"><span class="bw"><span class="bt"><span class="b1">MADE BY&nbsp;</span><span class="b2">OVI</span><span class="b3">&nbsp;STYLE <span class="palm">🫴</span></span></span></span></div>
 
 <script>
 /* the Director's Desk grid: square tiles rolling in forever on the floor, mirrored on the ceiling, meeting at the horizon */
@@ -576,6 +574,19 @@ b.addEventListener('pointermove',function(e){if(!pulling)return;
   b.style.transform='translate('+(dx*k).toFixed(1)+'px,'+(dy*k).toFixed(1)+'px)'});
 function release(){if(!pulling)return;pulling=false;b.style.transition='';b.style.transform='translate(0,0)'}
 b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
+// the words: MADE BY OVI, slide left to OVI STYLE 🫴, hold, slide back (from Make It Wave)
+function badgeShow(){
+  var bw=b.querySelector('.bw'),bt=b.querySelector('.bt'),b1=b.querySelector('.b1'),b2=b.querySelector('.b2'),b3=b.querySelector('.b3');
+  var w1=b1.getBoundingClientRect().width,w2=b2.getBoundingClientRect().width,w3=b3.getBoundingClientRect().width;if(!w1||!bt.animate)return;
+  bw.style.width=Math.ceil(Math.max(w1+w2,w2+w3))+'px';
+  [bt,b1,b3].forEach(function(el){el.getAnimations&&el.getAnimations().forEach(function(a){a.cancel()})});
+  var T={duration:9000,iterations:Infinity},ease='cubic-bezier(.6,0,.3,1)';
+  bt.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:.3,easing:ease},{transform:'translateX('+(-w1)+'px)',offset:.45},
+    {transform:'translateX('+(-w1)+'px)',offset:.8,easing:ease},{transform:'translateX(0)',offset:.95},{transform:'translateX(0)',offset:1}],T);
+  b1.animate([{opacity:1,offset:0},{opacity:1,offset:.3},{opacity:0,offset:.42},{opacity:0,offset:.83},{opacity:1,offset:.95},{opacity:1,offset:1}],T);
+  b3.animate([{opacity:0,offset:0},{opacity:0,offset:.33},{opacity:1,offset:.45},{opacity:1,offset:.8},{opacity:0,offset:.92},{opacity:0,offset:1}],T);
+}
+badgeShow();if(document.fonts)document.fonts.ready.then(badgeShow);
 
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
