@@ -294,7 +294,7 @@ h1 .l2{display:block;white-space:nowrap}
     }
     window.SIS_ENV={L:envL.slice(),R:envR.slice(),front:front.slice()}; /* for testing */
     if(amp<.004)return;
-    var t=ms/1000,Amax=Math.min(52,H*.1);
+    var t=ms/1000,Amax=Math.min(130,H*.21);   /* room to really move */
     gx.save();gx.lineWidth=1.8;gx.lineCap='round';gx.globalCompositeOperation='source-over'; /* solid colour, so it stays true over the bright horizon */
     for(var c=0;c<4;c++){
       var e=env[c],eL=envL[c],eR=envR[c],fr=front[c],hd=held[c],col=COLS[c],
@@ -306,8 +306,10 @@ h1 .l2{display:block;white-space:nowrap}
       gx.beginPath();
       for(var x=0;x<=W;x+=3){
         var u=x/W,side=.5-.5*Math.cos(Math.PI*u),lev=eL+(eR-eL)*side,   /* left ear on the left of the screen, right ear on the right */
-            g=Math.exp(-Math.pow((u-posx[c])/.26,2)),             /* the swell is centred on the source */
-            A=Amax*amp*(.06+.94*Math.pow(lev,1.2))*(.3+.7*g)*1.35;
+            pin=Math.pow(Math.sin(Math.PI*u),1.3),                /* pinned at both ends: every wave starts from one point at the left edge and the right edge */
+            cx=.5+(posx[c]-.5)*.45,                                /* the swell lives around the head, leaning toward its source */
+            g=Math.exp(-Math.pow((u-cx)/.22,2)),
+            A=Amax*amp*(.12+.88*lev)*pin*(.45+.55*g);
         var y=hz+A*(.75*Math.sin(x*k1+t*s1+ph)+.25*Math.sin(x*k2-t*s2+ph*1.7));
         if(x===0)gx.moveTo(x,y);else gx.lineTo(x,y);}
       gx.stroke();}
