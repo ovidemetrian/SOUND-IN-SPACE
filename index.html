@@ -120,10 +120,19 @@ h1 .l2{display:block;white-space:nowrap}
     linear-gradient(90deg,#9aa3ad,#e9edf2 45%,#e9edf2 55%,#7d8690);box-shadow:0 4px 8px rgba(0,0,0,.6)}
 .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-#badge{position:fixed;right:14px;bottom:14px;z-index:30;touch-action:none;cursor:grab;
-  background:#111;color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;padding:10px 14px;border-radius:999px;user-select:none;
-  box-shadow:0 0 0 2px #dc2626,0 0 18px 4px rgba(250,204,21,.55);animation:badgeGlow 2.6s ease-in-out infinite}
-@keyframes badgeGlow{50%{box-shadow:0 0 0 2px #1d4ed8,0 0 26px 8px rgba(29,78,216,.45)}}
+/* MADE BY OVI: a double-pointed tag (arrow left and right), the words bouncing side to side inside it.
+   Tap: the info page. Pull it: it stretches a little and springs back. */
+#badge{position:fixed;right:14px;bottom:14px;z-index:30;touch-action:none;cursor:pointer;user-select:none;
+  width:172px;height:42px;filter:drop-shadow(0 0 6px rgba(250,204,21,.6)) drop-shadow(0 0 14px rgba(220,38,38,.45));
+  animation:badgeGlow 2.6s ease-in-out infinite;transition:transform .7s cubic-bezier(.3,1.7,.45,1)}
+#badge .bs{position:absolute;inset:0;clip-path:polygon(0 50%,13% 0,87% 0,100% 50%,87% 100%,13% 100%);
+  background:linear-gradient(90deg,#dc2626,#FACC15 50%,#1d4ed8)}
+#badge .bi{position:absolute;inset:2px;clip-path:polygon(0 50%,13% 0,87% 0,100% 50%,87% 100%,13% 100%);
+  background:linear-gradient(180deg,#1a1a1a,#050505);overflow:hidden;display:flex;align-items:center;justify-content:center}
+#badge .bt{color:#FACC15;font:800 12px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;white-space:nowrap;
+  animation:badgeBounce 1.8s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes badgeBounce{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes badgeGlow{50%{filter:drop-shadow(0 0 6px rgba(29,78,216,.7)) drop-shadow(0 0 16px rgba(29,78,216,.45))}}
 
 /* phone sideways: only the square, the circle and the objects. Clean. */
 @media (pointer:coarse){ .box{width:min(100vw,100svh)} }
@@ -157,7 +166,7 @@ h1 .l2{display:block;white-space:nowrap}
 @keyframes glideU{from{opacity:0;translate:0 90px}to{opacity:1;translate:0 0}}
 @keyframes glideR{from{opacity:0;translate:120px 0}to{opacity:1;translate:0 0}}
 @keyframes glideL{from{opacity:0;translate:-120px 0}to{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){h1 .w,#badge,#stage.live .source{animation:none}}
+@media (prefers-reduced-motion:reduce){h1 .w,#badge,#badge .bt,#stage.live .source{animation:none}}
 
 /* ===== CANDY: glossy 3D spheres for the keys and the sources ===== */
 .page .key{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.95);
@@ -215,15 +224,15 @@ h1 .l2{display:block;white-space:nowrap}
     </div>
     <div class="vol">
       <label for="master">Volume</label>
-      <input type="range" class="fader" id="master" min="0" max="1" step="0.01" value="0.32" aria-label="Volume">
-      <span class="val" id="masterVal">0.32</span>
+      <input type="range" class="fader" id="master" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+      <span class="val" id="masterVal">0.70</span>
     </div>
   </div>
   <input type="file" id="songIn" accept="audio/*" hidden>
   <p class="status" id="status" aria-live="polite">Standby · head tracking off</p>
 </main>
 
-<div id="badge" aria-hidden="true">MADE BY OVI</div>
+<div id="badge" aria-hidden="true"><span class="bs"></span><span class="bi"><span class="bt">MADE BY OVI</span></span></div>
 
 <script>
 /* the Director's Desk grid: square tiles rolling in forever on the floor, mirrored on the ceiling, meeting at the horizon */
@@ -275,7 +284,7 @@ h1 .l2{display:block;white-space:nowrap}
   var STOPS=[[0,[255,70,95]],[.24,[255,70,95]],[.38,[244,179,34]],[.47,[244,179,34]],[.6,[70,130,255]],[.7,[70,130,255]],[.82,[60,210,120]],[1,[60,210,120]]];
   function specCol(t){for(var i=1;i<STOPS.length;i++)if(t<=STOPS[i][0]){var a=STOPS[i-1],b=STOPS[i],k=(t-a[0])/(b[0]-a[0]);
       return [0,1,2].map(function(j){return Math.round(a[1][j]+(b[1][j]-a[1][j])*k)})}return STOPS[STOPS.length-1][1]}
-  var sm=null,fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,70,95],[244,179,34],[70,130,255],[60,210,120]],GROUPS=[[0],[1],[2],[3]],env=[0,0,0,0],envL=[0,0,0,0],envR=[0,0,0,0],front=[1,1,1,1],held=[0,0,0,0],posx=[.3,.7,.3,.7],peak=.02,pk=[.01,.01,.01,.01];
+  var sm=null,fbuf=null,amp=0,buf=null,hzl=null,COLS=[[255,85,110],[255,205,55],[85,150,255],[70,235,140]],GROUPS=[[0],[1],[2],[3]],env=[0,0,0,0],envL=[0,0,0,0],envR=[0,0,0,0],front=[1,1,1,1],held=[0,0,0,0],posx=[.3,.7,.3,.7],peak=.02,pk=[.01,.01,.01,.01];
   function rms(an){if(!an)return 0;if(!buf||buf.length!==an.fftSize)buf=new Float32Array(an.fftSize);
     an.getFloatTimeDomainData(buf);var t=0;for(var i=0;i<buf.length;i++)t+=buf[i]*buf[i];return Math.sqrt(t/buf.length)}
   function wave(ms,hz){
@@ -289,7 +298,7 @@ h1 .l2{display:block;white-space:nowrap}
     for(var c=0;c<4;c++){
       pk[c]=Math.max(lv[c][0],lv[c][1],pk[c]*.999,.002);   /* each wave also keeps its own scale, so a quiet band still shows its movement */
       var tL=Math.min(1,.65*lv[c][0]/pk[c]+.35*lv[c][0]/peak),tR=Math.min(1,.65*lv[c][1]/pk[c]+.35*lv[c][1]/peak);
-      envL[c]+=(tL-envL[c])*(tL>envL[c]?.14:.035);envR[c]+=(tR-envR[c])*(tR>envR[c]?.14:.035);env[c]=Math.max(envL[c],envR[c]);
+      envL[c]+=(tL-envL[c])*(tL>envL[c]?.26:.05);envR[c]+=(tR-envR[c])*(tR>envR[c]?.26:.05);env[c]=Math.max(envL[c],envR[c]);
       var el=els[c],top=el?parseFloat(el.style.top)/100:.5,fz=Math.max(0,Math.min(1,.5-(top-.5)*1.1)); /* 1 = in front, 0 = behind */
       front[c]+=(fz-front[c])*.08;
       var st=document.getElementById('stage').getBoundingClientRect(),left=el?parseFloat(el.style.left)/100:.5,
@@ -297,25 +306,29 @@ h1 .l2{display:block;white-space:nowrap}
     }
     window.SIS_ENV={L:envL.slice(),R:envR.slice(),front:front.slice()}; /* for testing */
     if(amp<.004)return;
-    var t=ms/1000,Amax=Math.min(130,H*.21);   /* room to really move */
+    var t=ms/1000,Amax=Math.min(175,H*.28);   /* room to really move */
     gx.save();gx.lineWidth=1.8;gx.lineCap='round';gx.globalCompositeOperation='source-over'; /* solid colour, so it stays true over the bright horizon */
     for(var c=0;c<4;c++){
       var e=env[c],eL=envL[c],eR=envR[c],fr=front[c],hd=held[c],col=COLS[c],
           k1=(2*Math.PI)/(W*(.55+c*.17)),k2=(2*Math.PI)/(W*(.23+c*.05)),k3=(2*Math.PI)/(W*(.06+c*.02)),
           s1=(.7+c*.25)*(1+e*.35),s2=(1.2-c*.2)*(1+e*.35),ph=c*2.1;
       /* in front: bright and sharp; behind the head: softer and dimmer; held: glowing */
-      gx.lineWidth=1.2+.9*fr+1.2*hd;
-      gx.strokeStyle='rgba('+col+','+((.5+.45*fr+.05*hd)*Math.min(1,amp*1.6)).toFixed(3)+')';gx.shadowColor='rgba('+col+',.9)';gx.shadowBlur=4+3*e+4*fr+12*hd;
+      var lw=1.6+1*fr+1.2*hd,al=(.72+.28*fr)*Math.min(1,amp*1.6);
+      gx.lineWidth=lw;gx.strokeStyle='rgba('+col+','+al.toFixed(3)+')';gx.shadowColor='rgba('+col+',1)';gx.shadowBlur=10+8*e+6*fr+14*hd;
+      var pts=[];
       gx.beginPath();
       for(var x=0;x<=W;x+=3){
         var u=x/W,side=.5-.5*Math.cos(Math.PI*u),lev=eL+(eR-eL)*side,   /* left ear on the left of the screen, right ear on the right */
             pin=Math.pow(Math.sin(Math.PI*u),1.3),                /* pinned at both ends: every wave starts from one point at the left edge and the right edge */
             cx=.5+(posx[c]-.5)*.45,                                /* the swell lives around the head, leaning toward its source */
             g=Math.exp(-Math.pow((u-cx)/.22,2)),
-            A=Amax*amp*(.12+.88*lev)*pin*(.45+.55*g);
+            A=Amax*amp*(.1+.9*Math.pow(lev,.8))*pin*(.45+.55*g);
         var y=hz+A*(.75*Math.sin(x*k1+t*s1+ph)+.25*Math.sin(x*k2-t*s2+ph*1.7));
-        if(x===0)gx.moveTo(x,y);else gx.lineTo(x,y);}
-      gx.stroke();}
+        if(x===0)gx.moveTo(x,y);else gx.lineTo(x,y);pts.push(y);}
+      gx.stroke();
+      /* a thin white-hot core on top, like a neon tube */
+      gx.shadowBlur=0;gx.lineWidth=Math.max(.8,lw*.35);gx.strokeStyle='rgba(255,255,255,'+(.55*al).toFixed(3)+')';
+      gx.beginPath();for(var i=0;i<pts.length;i++){var xx=Math.min(W,i*3);if(i===0)gx.moveTo(xx,pts[i]);else gx.lineTo(xx,pts[i]);}gx.stroke();}
     gx.restore();
   }
   function tick(now){draw(now);requestAnimationFrame(tick)}
@@ -405,7 +418,12 @@ function initAudio(){
   if(audioCtx)return;
   audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   masterGain=audioCtx.createGain();masterGain.gain.value=parseFloat(masterSlider.value);
-  masterGain.connect(audioCtx.destination);
+  /* loudness stage, like a broadcast chain: gentle compressor, makeup gain, then a brick-wall limiter so it never clips */
+  var comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=10;comp.ratio.value=3.5;comp.attack.value=.004;comp.release.value=.22;
+  var makeup=audioCtx.createGain();makeup.gain.value=2.2;
+  var lim=audioCtx.createDynamicsCompressor();lim.threshold.value=-1.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
+  masterGain.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(audioCtx.destination);
+  window.SIS_OUT=audioCtx.createAnalyser();window.SIS_OUT.fftSize=2048;lim.connect(window.SIS_OUT); /* output meter, for testing */
   window.SIS_AN=audioCtx.createAnalyser();window.SIS_AN.fftSize=4096;window.SIS_AN.smoothingTimeConstant=.8;masterGain.connect(window.SIS_AN);
   var L=audioCtx.listener;
   if(L.positionX){L.positionX.value=0;L.positionY.value=0;L.positionZ.value=0}else L.setPosition(0,0,0);
@@ -420,7 +438,7 @@ function initAudio(){
   sources=sourceDefs.map(function(def,i){
     var gain=audioCtx.createGain();gain.gain.value=0;
     var p=audioCtx.createPanner();
-    p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.maxDistance=18;p.rolloffFactor=1.15;
+    p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=2.6;p.maxDistance=18;p.rolloffFactor=1;
     gain.connect(p);p.connect(masterGain);
     var an=audioCtx.createAnalyser();an.fftSize=256;gain.connect(an); /* this band's level, for the horizon wave */
     /* what the listener actually hears from this source: its level at the left ear and at the right ear, after the 3D panner */
@@ -550,14 +568,14 @@ songIn.addEventListener('change',function(){
 // tap the empty space (or the head) to start / stop: the only control when the phone is sideways
 stage.addEventListener('click',function(e){if(e.target!==stage)return;if(isPlaying)fullStop();else playBtn.click();});
 
-// ---------- MADE BY OVI badge: drag anywhere ----------
-var b=$('badge'),bx,by,bl,bt,drag=false;
-b.addEventListener('pointerdown',function(e){drag=true;b.setPointerCapture(e.pointerId);var r=b.getBoundingClientRect();bx=e.clientX;by=e.clientY;bl=r.left;bt=r.top;b.style.cursor='grabbing'});
-b.addEventListener('pointermove',function(e){if(!drag)return;
-  b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,bl+e.clientX-bx))+'px';
-  b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,bt+e.clientY-by))+'px';
-  b.style.right='auto';b.style.bottom='auto'});
-b.addEventListener('pointerup',function(){drag=false;b.style.cursor='grab'});
+// ---------- MADE BY OVI badge: elastic. Pull it, it stretches a little and springs back home. Tap: info page (about.js) ----------
+var b=$('badge'),bx=0,by=0,pulling=false;
+b.addEventListener('pointerdown',function(e){pulling=true;b.setPointerCapture(e.pointerId);bx=e.clientX;by=e.clientY;b.style.transition='none'});
+b.addEventListener('pointermove',function(e){if(!pulling)return;
+  var dx=e.clientX-bx,dy=e.clientY-by,d=Math.hypot(dx,dy)||1,k=60*Math.tanh(d/120)/d; /* the further you pull, the harder it resists */
+  b.style.transform='translate('+(dx*k).toFixed(1)+'px,'+(dy*k).toFixed(1)+'px)'});
+function release(){if(!pulling)return;pulling=false;b.style.transition='';b.style.transform='translate(0,0)'}
+b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);
 
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
@@ -566,40 +584,43 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script type="application/json" id="about">
 {
   "title": "SOUND-in-SPACE",
-  "tagline": "3D spatial audio with head tracking. Four sound sources in a round room, one listener in the middle, wearing headphones.",
+  "tagline": "3D spatial audio. Your music split into four sources around a listening head, in an endless space.",
   "sections": [
     {
       "h": "What it is",
       "p": [
-        "Four tones, A to D, each placed in 3D around the listener with HRTF panning: the same way your ears tell front from back and left from right.",
-        "Turn on head tracking and turn your phone. The room stays where it is and your head turns inside it, the way real sound behaves."
+        "Load a song and it is split into four bands, each one its own source placed in 3D around the listener: A bass (red), B low-mids (yellow), C high-mids (blue), D highs (green).",
+        "Move a source and you hear it move: left and right, near and far, in front and behind, the way your ears hear real sound.",
+        "The four waves on the horizon follow what you hear. Each wave is its source: it swells on the side you hear it, grows when the source comes closer, glows brighter in front and softer behind."
       ]
     },
     {
       "h": "How to use it",
       "list": [
         "Put on headphones.",
-        "Tap ♪ to load a song from your phone. It is split into four bands: A bass (red), B low-mid (yellow), C high-mid (blue), D highs (green), each placed in 3D around you.",
-        "Tap ▶ Start, then drag the four coloured sources around the circle. With no song loaded, they play four test tones.",
-        "Tap Head track and allow motion access, then turn slowly left and right.",
-        "Stop puts everything back to standby. Sound also stops when you leave the app.",
-        "Tap the empty space inside the circle to start or stop. Turn the phone sideways for the clean view: just the circle.",
-        "Drag the MADE BY OVI badge anywhere; tap it to read this page."
+        "Green button: load a song from your phone. It starts right away.",
+        "Yellow button: play. Red button: stop. Dark blue button: head tracking, then turn slowly and the room stays put.",
+        "Drag the four sources around the head and listen to them move.",
+        "The fader sets the volume.",
+        "Turn the phone sideways: the buttons move to the left, the fader to the right, under your thumb. Tap empty space in the circle to start or stop.",
+        "Tap MADE BY OVI for this page."
       ]
     },
     {
       "h": "How it was made",
       "p": [
-        "Design by Ovi Demetrian. First shown inside his portfolio The Future Past as the Spatial Audio + Head Tracking demo, version 17, and now its own installable app.",
-        "Web Audio API: one oscillator, gain and HRTF panner per source, the listener turned by the phone's compass with a low-pass filter against sensor jitter.",
-        "It grew from the same idea as the Demetrian Bridge: every sound at its true place, at the same time."
+        "Design by Ovi Demetrian. It began as the Spatial Audio + Head Tracking demo in his portfolio The Future Past and grew into its own installable app.",
+        "Four Linkwitz-Riley crossovers at 250, 900 and 3,500 Hz split the music; each band goes through its own HRTF panner, then a loudness stage with a compressor and a limiter. The phone's compass turns the listener.",
+        "It comes from the same idea as the Demetrian Bridge: every sound at its true place, at the same time.",
+        "Built with Claude."
       ]
     },
     {
       "h": "Next",
       "list": [
-        "Shuffle the room: slow motion of the sources on their own.",
-        "Stamp a room you like and come back to it."
+        "Shuffle the room: the sources drift slowly on their own.",
+        "Stamp a room you like and come back to it.",
+        "A show mode where the grid lights up with the music."
       ]
     }
   ],
